@@ -26,4 +26,9 @@ struct ScaleResult
         width = static_cast<uint32_t>(naturalWidth);
         height = static_cast<uint32_t>(naturalHeight);
     }
+
+    constexpr operator bool() const noexcept
+    {
+        return width != 0 && height != 0;
+    }
 };

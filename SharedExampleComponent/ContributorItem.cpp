@@ -4,16 +4,10 @@
 #include "ContributorItem.g.cpp"
 #endif
 #include <winrt/Windows.System.h>
+#include <winrt/Windows.Data.Json.h>
 
 namespace winrt::PackageRoot::implementation
 {
-    ContributorItem::ContributorItem(
-        winrt::hstring const& name, 
-        winrt::Windows::Foundation::Uri const& avator, 
-        winrt::Windows::Foundation::Uri const& profile) : m_name{ name }, m_avator{ avator }, m_profile{ profile }
-    {
-    }
-
     ContributorItem::ContributorItem(winrt::Windows::Data::Json::JsonObject const& json) :
         m_name{ json.GetNamedString(L"login") },
         m_avator{ winrt::Windows::Foundation::Uri{ json.GetNamedString(L"avatar_url") } },

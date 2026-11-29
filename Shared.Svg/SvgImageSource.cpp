@@ -309,7 +309,7 @@ namespace winrt::PackageRoot::Svg::implementation
 
     winrt::fire_and_forget SvgImageSource::renderAsync(double rasterWidth, double rasterHeight)
     {
-        if (!m_tree || rasterWidth == 0 || rasterHeight == 0)
+        if (!m_tree)
             co_return;
 
         auto const renderVersion = m_renderVersion.fetch_add(1, std::memory_order_relaxed) + 1;
@@ -326,6 +326,8 @@ namespace winrt::PackageRoot::Svg::implementation
                 co_return;
 
             ScaleResult const scaleResult{ rasterWidth, rasterHeight, naturalWidth, naturalHeight };
+            if (!scaleResult)
+                co_return;
 
             auto pixels = tree->Render(scaleResult.scale, scaleResult.width, scaleResult.height);
             if (renderVersion != strong->m_renderVersion.load(std::memory_order_relaxed))

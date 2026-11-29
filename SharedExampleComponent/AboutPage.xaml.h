@@ -25,12 +25,6 @@ namespace winrt::PackageRoot::implementation
         winrt::hstring UpdatedAt();
         winrt::hstring CommitMessage();
 
-        winrt::hstring WinUINugetPackageVersion();
-        int WinUINugetPackageDownloads();
-
-        winrt::hstring UWPNugetPackageVersion();
-        int UWPNugetPackageDownloads();
-
         void SettingsCard_Click(
             winrt::Windows::Foundation::IInspectable const& sender, 
             winrt::WinUINamespace::UI::Xaml::RoutedEventArgs const& e);
@@ -55,8 +49,6 @@ namespace winrt::PackageRoot::implementation
     private:
         std::optional<RepoInfo> m_repoInfo;
         winrt::hstring m_commitMessage;
-        winrt::hstring m_winuiNugetPackageVersion;
-        winrt::hstring m_uwpNugetPackageVersion;
         int m_winuiNugetPackageDownloads{};
         int m_uwpNugetPackageDownloads{};
         winrt::Windows::Web::Http::HttpClient client;

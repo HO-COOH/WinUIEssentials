@@ -13,7 +13,7 @@ namespace winrt::PackageRoot::implementation
 
         void Button_Click(winrt::Windows::Foundation::IInspectable const& sender, winrt::WinUINamespace::UI::Xaml::RoutedEventArgs const& e);
     private:
-        winrt::WinUINamespace::UI::Xaml::FrameworkElement m_root{ nullptr };
+        winrt::weak_ref<winrt::WinUINamespace::UI::Xaml::FrameworkElement> m_root;
 
         int m_themeIndex = 2;
     };

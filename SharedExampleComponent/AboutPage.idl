@@ -1,5 +1,4 @@
 ﻿import "ContributorItem.idl";
-import "NugetPackageInfo.idl";
 #if defined Build_WinUIExample
 import "XamlOptionalSettings.idl";
 #endif

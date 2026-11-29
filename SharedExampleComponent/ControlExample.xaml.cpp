@@ -347,9 +347,8 @@ namespace winrt::PackageRoot::implementation
 			//as the expression "this.Target.Size.Y" will complain when using on a normal control
 			auto visual = winrt::WinUINamespace::UI::Xaml::Hosting::ElementCompositionPreview::GetElementVisual(icon);
 			winrt::WinUINamespace::UI::Xaml::Hosting::ElementCompositionPreview::SetIsTranslationEnabled(icon, true);
-			animation.DelayTime(std::chrono::milliseconds{ 50 * i });
+			animation.DelayTime(std::chrono::milliseconds{ 50 * i++ });
 			visual.StartAnimation(L"Translation.Y", animation);
-			++i;
 		};
 
 		if (Xaml())

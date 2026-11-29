@@ -17,7 +17,7 @@ namespace winrt::PackageRoot::implementation
 
 	winrt::WinUINamespace::UI::Xaml::FrameworkElement ThemeToggleButton::Root()
 	{
-		return m_root;
+		return m_root.get();
 	}
 
 	void ThemeToggleButton::Root(winrt::WinUINamespace::UI::Xaml::FrameworkElement const& value)
@@ -35,8 +35,8 @@ namespace winrt::PackageRoot::implementation
 #else
 		auto boxedValue = ThemeSwitcher().SwitchCases().GetAt(m_themeIndex).as<winrt::UWPPackage::Case>().Value();
 #endif
-		if (m_root)
-			m_root.RequestedTheme(winrt::unbox_value<winrt::WinUINamespace::UI::Xaml::ElementTheme>(boxedValue));
+		if (auto root = m_root.get())
+			root.RequestedTheme(winrt::unbox_value<winrt::WinUINamespace::UI::Xaml::ElementTheme>(boxedValue));
 		ThemeSwitcher().Value(boxedValue);
 	}
 }

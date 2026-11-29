@@ -3,6 +3,7 @@
 #if __has_include("PageSearchItem.g.cpp")
 #include "PageSearchItem.g.cpp"
 #endif
+#include <ranges>
 
 namespace winrt::PackageRoot::implementation
 {
@@ -13,7 +14,7 @@ namespace winrt::PackageRoot::implementation
 		: m_typeName{ typeName }, m_name{ PageName(typeName) }, m_matchedTag{ matchedTag }
 	{
 		std::vector<winrt::Windows::Foundation::IInspectable> boxedTags;
-		boxedTags.reserve(tags.size());
+		boxedTags.reserve(tags.size() + 1);
 
 		//The matched tag leads, and stays in the same collection as the rest, because one panel
 		//is what makes one flow: a row that wraps then starts at the left edge instead of under
@@ -22,9 +23,11 @@ namespace winrt::PackageRoot::implementation
 		if (!matchedTag.empty())
 			boxedTags.emplace_back(winrt::box_value(winrt::hstring{ matchedTag }));
 
-		for (auto const tag : tags)
-			if (tag != matchedTag)
-				boxedTags.emplace_back(winrt::box_value(winrt::hstring{ tag }));
+		boxedTags.append_range(
+			tags
+			| std::views::filter([matchedTag](auto tag) { return tag != matchedTag; })
+			| std::views::transform([](auto tag) { return winrt::box_value(tag); })
+		);
 
 		m_tags = winrt::single_threaded_vector(std::move(boxedTags));
 	}

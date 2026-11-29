@@ -6,16 +6,6 @@
     [default_interface]
     runtimeclass ContributorItem 
     {
-		ContributorItem(
-			String name,
-			Windows.Foundation.Uri avator,
-			Windows.Foundation.Uri profile
-        );
-
-        ContributorItem(
-			Windows.Data.Json.JsonObject json
-		);
-
         String Name{ get; };
         Windows.Foundation.Uri Avator{ get; };
         Windows.Foundation.Uri Profile{ get; };

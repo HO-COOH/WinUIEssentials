@@ -104,26 +104,6 @@ namespace winrt::PackageRoot::implementation
 		return m_commitMessage;
 	}
 
-	winrt::hstring AboutPage::WinUINugetPackageVersion()
-	{
-		return m_winuiNugetPackageVersion;
-	}
-
-	int AboutPage::WinUINugetPackageDownloads()
-	{
-		return m_winuiNugetPackageDownloads;
-	}
-
-	winrt::hstring AboutPage::UWPNugetPackageVersion()
-	{
-		return m_uwpNugetPackageVersion;
-	}
-
-	int AboutPage::UWPNugetPackageDownloads()
-	{
-		return m_uwpNugetPackageDownloads;
-	}
-
 	void AboutPage::SettingsCard_Click(
 		winrt::Windows::Foundation::IInspectable const&, 
 		winrt::WinUINamespace::UI::Xaml::RoutedEventArgs const&)
@@ -225,7 +205,7 @@ namespace winrt::PackageRoot::implementation
 			std::ranges::transform(
 				contributorsJsonArray,
 				std::back_inserter(contributors),
-				[](auto&& jsonObj) {return winrt::PackageRoot::ContributorItem{ jsonObj.GetObject() }; }
+				[](auto&& jsonObj) {return winrt::make<ContributorItem>(jsonObj.GetObject()); }
 			);
 			m_contributors = winrt::single_threaded_vector(std::move(contributors));
 			m_isLoadingContributors = false;
@@ -371,7 +351,7 @@ namespace winrt::PackageRoot::implementation
 			winrt::WinUINamespace::UI::Composition::CompositionEasingFunctionMode::Out,
 			1);
 #endif
-
+		
 		scaleAnimation.InsertKeyFrame(0.15f, { 1.f + overshooot, 1.f + overshooot }, bounceEasing);
 		scaleAnimation.InsertKeyFrame(0.3f, { 1.f - overshooot / 2.f, 1.f - overshooot / 2.f }, bounceEasing);
 		scaleAnimation.InsertKeyFrame(0.45f, { 1.f, 1.f }, bounceEasing);

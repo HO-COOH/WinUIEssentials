@@ -12,6 +12,5 @@ struct RepoInfo
 	int Issues{};
 	winrt::hstring UpdatedAt;
 
-	constexpr RepoInfo() = default;
 	RepoInfo(winrt::Windows::Data::Json::JsonObject const& json);
 };
