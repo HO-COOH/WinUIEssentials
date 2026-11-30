@@ -1,10 +1,11 @@
 ﻿#pragma once
 
 #include "ControlExampleSubstitution.g.h"
-#include <functional>
 
 namespace winrt::PackageRoot::implementation
 {
+    struct CodeSource;
+
     struct ControlExampleSubstitution : ControlExampleSubstitutionT<ControlExampleSubstitution>
     {
         
@@ -17,7 +18,7 @@ namespace winrt::PackageRoot::implementation
 		bool IsEnabled();
 		void IsEnabled(bool value);
 
-		std::function<void(void)> ValueChanged;
+		CodeSource* m_codeSource{};
     private:
 		winrt::hstring m_key;
 		winrt::hstring m_value;

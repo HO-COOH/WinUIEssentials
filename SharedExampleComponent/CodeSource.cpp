@@ -7,31 +7,25 @@
 
 namespace winrt::PackageRoot::implementation
 {
-    CodeSource::CodeSource()
+    CodeSource::~CodeSource()
     {
-        m_substitutions.VectorChanged([this](
-            winrt::Windows::Foundation::Collections::IObservableVector<winrt::PackageRoot::ControlExampleSubstitution> const& sender, 
-            winrt::Windows::Foundation::Collections::IVectorChangedEventArgs const& arg)
+        for (auto const& substitution : m_substitutions->m_data)
         {
-            if (arg.CollectionChange() == winrt::Windows::Foundation::Collections::CollectionChange::ItemInserted)
-            {
-                winrt::get_self<ControlExampleSubstitution>(sender.GetAt(arg.Index()))->ValueChanged = [this]() {
-                    raisePropertyChange(L"Code");
-                };
-            }
-        });
-    }
-
-    CodeSource::CodeSource(winrt::PackageRoot::Language language, winrt::hstring const& code)
-        : m_codeLanguage{ language }
-        , m_code{ code }
-    {
+            if (substitution && substitution->m_codeSource == this)
+                substitution->m_codeSource = nullptr;
+        }
     }
 
     winrt::hstring CodeSource::Code()
     {
+        for (auto const& substitution : m_substitutions->m_data)
+        {
+            if (substitution)
+                substitution->m_codeSource = this;
+        }
         return winrt::hstring{ FormatCode() };
     }
+
     void CodeSource::Code(winrt::hstring const& value)
     {
         if (m_code == value)
@@ -58,64 +52,68 @@ namespace winrt::PackageRoot::implementation
     }
     winrt::Windows::Foundation::Collections::IVector<winrt::PackageRoot::ControlExampleSubstitution> CodeSource::Substitutions()
     {
-        return m_substitutions;
+        return *m_substitutions;
     }
     std::wstring CodeSource::FormatCode()
     {
-        auto const numSubstitutions = Substitutions().Size();
-        switch (numSubstitutions)
+        switch (m_substitutions->m_data.size())
         {
-        case 0:
-            return std::wstring{ m_code };
-        case 1:
-            return vFormat(m_code, m_substitutions.GetAt(0).Value());
-        case 2:
-            return vFormat(
-                m_code,
-                m_substitutions.GetAt(0).Value(),
-                m_substitutions.GetAt(1).Value());
-        case 3:
-            return vFormat(
-                m_code,
-                m_substitutions.GetAt(0).Value(),
-                m_substitutions.GetAt(1).Value(),
-                m_substitutions.GetAt(2).Value()
-            );
-        case 4:
-            return vFormat(
-                m_code,
-                m_substitutions.GetAt(0).Value(),
-                m_substitutions.GetAt(1).Value(),
-                m_substitutions.GetAt(2).Value(),
-                m_substitutions.GetAt(3).Value()
-            );
-        case 5:
-            return vFormat(
-                m_code,
-                m_substitutions.GetAt(0).Value(),
-                m_substitutions.GetAt(1).Value(),
-                m_substitutions.GetAt(2).Value(),
-                m_substitutions.GetAt(3).Value(),
-                m_substitutions.GetAt(4).Value()
-            );
-        case 6:
-            return vFormat(
-                m_code,
-                m_substitutions.GetAt(0).Value(),
-                m_substitutions.GetAt(1).Value(),
-                m_substitutions.GetAt(2).Value(),
-                m_substitutions.GetAt(3).Value(),
-                m_substitutions.GetAt(4).Value(),
-                m_substitutions.GetAt(5).Value()
-            );
-        default:
-            //Too many substitutions?
-            assert(false);
-            return std::wstring{ m_code };
+            case 0:
+                return std::wstring{ m_code };
+            case 1:
+                return vFormat(m_code, m_substitutions->m_data[0]->Value());
+            case 2:
+                return vFormat(
+                    m_code,
+                    m_substitutions->m_data[0]->Value(),
+                    m_substitutions->m_data[1]->Value());
+            case 3:
+                return vFormat(
+                    m_code,
+                    m_substitutions->m_data[0]->Value(),
+                    m_substitutions->m_data[1]->Value(),
+                    m_substitutions->m_data[2]->Value()
+                );
+            case 4:
+                return vFormat(
+                    m_code,
+                    m_substitutions->m_data[0]->Value(),
+                    m_substitutions->m_data[1]->Value(),
+                    m_substitutions->m_data[2]->Value(),
+                    m_substitutions->m_data[3]->Value()
+                );
+            case 5:
+                return vFormat(
+                    m_code,
+                    m_substitutions->m_data[0]->Value(),
+                    m_substitutions->m_data[1]->Value(),
+                    m_substitutions->m_data[2]->Value(),
+                    m_substitutions->m_data[3]->Value(),
+                    m_substitutions->m_data[4]->Value()
+                );
+            case 6:
+                return vFormat(
+                    m_code,
+                    m_substitutions->m_data[0]->Value(),
+                    m_substitutions->m_data[1]->Value(),
+                    m_substitutions->m_data[2]->Value(),
+                    m_substitutions->m_data[3]->Value(),
+                    m_substitutions->m_data[4]->Value(),
+                    m_substitutions->m_data[5]->Value()
+                );
+            default:
+                //Too many substitutions?
+                assert(false);
+                return std::wstring{ m_code };
         }
     }
     winrt::PackageRoot::Language CodeSource::CodeLanguage()
     {
         return m_codeLanguage;
+    }
+
+    void CodeSource::OnSubstitutionValueChanged()
+    {
+        raisePropertyChange(L"Code");
     }
 }

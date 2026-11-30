@@ -156,6 +156,9 @@ namespace winrt::PackageRoot::implementation
 
 		winrt::WinUI3Package::WindowEx::DelayFrames(frames);
 		winrt::Windows::Storage::ApplicationData::Current().LocalSettings().Values().Insert(L"DelayFrames", winrt::box_value(frames));
+
+		DelayFrameWarning().Visibility(winrt::Microsoft::UI::Xaml::Visibility::Visible);
+		DelayFrameWarning().IsOpen(true);
 	}
 #endif
 

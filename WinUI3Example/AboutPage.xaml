@@ -288,10 +288,29 @@
             </StackPanel>
         </essential:SettingsExpander>
 
+        <InfoBar
+            x:Name="DelayFrameWarning"
+            Title="Warning"
+            Margin="0,0,0,-8"
+            BorderThickness="0"
+            CornerRadius="0"
+            Message="Changing the number of frames to delay requires app restart to take effect!"
+            Severity="Warning"
+            Visibility="Collapsed">
+            <InfoBar.ActionButton>
+                <Button
+                    HorizontalAlignment="Right"
+                    Click="RestartButton_Click"
+                    Style="{ThemeResource AccentButtonStyle}">
+                    Restart
+                </Button>
+            </InfoBar.ActionButton>
+        </InfoBar>
         <essential:SettingsCard Description="Adjust the number of frames to delay Window from showing to workaround the black background. Effective on next launch." Header="Delay render frames">
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <NumberBox
                     x:Name="DelayFramesBox"
+                    essential:NumberBoxHelper.AcrylicWorkaround="True"
                     Minimum="0"
                     SpinButtonPlacementMode="Compact"
                     ValueChanged="DelayFramesBox_ValueChanged" />

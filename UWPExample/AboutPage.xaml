@@ -95,7 +95,7 @@
                                 <RepositionThemeTransition />
                             </TransitionCollection>
                         </ItemsControl.ItemContainerTransitions>
-                        
+
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <essential:WrapPanel HorizontalSpacing="16" VerticalSpacing="8" />

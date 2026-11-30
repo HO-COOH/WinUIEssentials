@@ -3,6 +3,7 @@
 #if __has_include("ControlExampleSubstitution.g.cpp")
 #include "ControlExampleSubstitution.g.cpp"
 #endif
+#include "CodeSource.h"
 
 namespace winrt::PackageRoot::implementation
 {
@@ -21,8 +22,8 @@ namespace winrt::PackageRoot::implementation
     void ControlExampleSubstitution::Value(winrt::hstring const& value)
     {
 		m_value = value;
-        if (ValueChanged)
-            ValueChanged();
+        if (m_codeSource)
+            m_codeSource->OnSubstitutionValueChanged();
     }
     bool ControlExampleSubstitution::IsEnabled()
     {
