@@ -130,6 +130,9 @@
     <ClCompile Include="TenMicaWindowSubProc.cpp">
       <Filter>Backdrop\TenMica</Filter>
     </ClCompile>
+    <ClCompile Include="ModalWindowBase.cpp">
+      <Filter>Windows</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />

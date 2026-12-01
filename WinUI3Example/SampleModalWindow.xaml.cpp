@@ -15,6 +15,7 @@ namespace winrt::WinUI3Example::implementation
     SampleModalWindow::SampleModalWindow(winrt::Microsoft::UI::Xaml::Window const& parent) : 
         SampleModalWindowT{parent}
     {
+        AppWindow().Resize({ 800, 600 });
     }
 }
 

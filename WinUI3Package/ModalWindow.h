@@ -9,6 +9,8 @@ namespace winrt::WinUI3Package::implementation
 	{
 		ModalWindow() = default;
 		ModalWindow(winrt::Microsoft::UI::Xaml::Window const& parent);
+	private:
+		winrt::Microsoft::UI::Xaml::Window::Activated_revoker m_activatedRevoker;
 	};
 }
 

@@ -730,6 +730,7 @@
       <DependentUpon>ModalWindow.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClCompile>
+    <ClCompile Include="ModalWindowBase.cpp" />
     <ClCompile Include="ModernDialogBox.xaml.cpp">
       <DependentUpon>ModernDialogBox.xaml</DependentUpon>
       <SubType>Code</SubType>
