@@ -344,6 +344,10 @@
       <DependentUpon>AnimatedWindowSize.xaml</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
+    <ClInclude Include="AnnotatedScrollBarHelperPage.xaml.h">
+      <DependentUpon>AnnotatedScrollBarHelperPage.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </ClInclude>
     <ClInclude Include="AutoSuggestBoxHelperPage.xaml.h">
       <DependentUpon>AutoSuggestBoxHelperPage.xaml</DependentUpon>
       <SubType>Code</SubType>
@@ -875,6 +879,9 @@
     <Page Include="AnimatedWindowSize.xaml">
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="AnnotatedScrollBarHelperPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="AutoSuggestBoxHelperPage.xaml">
       <SubType>Designer</SubType>
     </Page>
@@ -1225,6 +1232,10 @@
     </ClCompile>
     <ClCompile Include="AnimatedWindowSize.xaml.cpp">
       <DependentUpon>AnimatedWindowSize.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </ClCompile>
+    <ClCompile Include="AnnotatedScrollBarHelperPage.xaml.cpp">
+      <DependentUpon>AnnotatedScrollBarHelperPage.xaml</DependentUpon>
       <SubType>Code</SubType>
     </ClCompile>
     <ClCompile Include="AutoSuggestBoxHelperPage.xaml.cpp">
@@ -1745,6 +1756,10 @@
     </Midl>
     <Midl Include="AnimatedWindowSize.idl">
       <DependentUpon>AnimatedWindowSize.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Midl>
+    <Midl Include="AnnotatedScrollBarHelperPage.idl">
+      <DependentUpon>AnnotatedScrollBarHelperPage.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Midl>
     <Midl Include="App.idl">

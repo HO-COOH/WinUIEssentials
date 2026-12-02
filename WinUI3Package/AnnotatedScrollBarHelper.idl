@@ -1,0 +1,9 @@
+namespace WinUI3Package
+{
+    static runtimeclass AnnotatedScrollBarHelper
+    {
+        static Microsoft.UI.Xaml.DependencyProperty AcrylicWorkaroundProperty{ get; };
+        static Boolean GetAcrylicWorkaround(Microsoft.UI.Xaml.Controls.AnnotatedScrollBar annotatedScrollBar);
+        static void SetAcrylicWorkaround(Microsoft.UI.Xaml.Controls.AnnotatedScrollBar annotatedScrollBar, Boolean value);
+    }
+}

@@ -1,0 +1,9 @@
+namespace WinUI3Example
+{
+    [default_interface]
+    runtimeclass AnnotatedScrollBarHelperPage : Microsoft.UI.Xaml.Controls.Page
+    {
+        AnnotatedScrollBarHelperPage();
+	    Windows.Foundation.Collections.IObservableVector<Microsoft.UI.Xaml.Media.SolidColorBrush> ColorCollection{ get; };
+    }
+}

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="WinUI3Example.AnnotatedScrollBarHelperPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Microsoft.UI.Xaml.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:essential="using:WinUI3Package"
+    xmlns:local="using:WinUI3Example"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:media="using:Microsoft.UI.Xaml.Media"
+    Loaded="Page_Loaded"
+    mc:Ignorable="d">
+
+    <StackPanel Style="{StaticResource ControlExamplesStackPanelStyle}">
+        <local:ControlExample HeaderText="Original AnnotatedScrollBar">
+            <local:ControlExample.Resources>
+                <SolidColorBrush x:Key="ControlExampleDisplayBrush" Color="Transparent" />
+                <SolidColorBrush x:Key="GalleryBackgroundBrush" Color="Transparent" />
+            </local:ControlExample.Resources>
+
+            <Grid ColumnDefinitions="*, Auto">
+                <ScrollView
+                    x:Name="scrollView"
+                    MaxWidth="800"
+                    MaxHeight="500"
+                    Background="LightGray"
+                    VerticalScrollBarVisibility="Hidden">
+                    <ItemsRepeater
+                        x:Name="itemsRepeater"
+                        Margin="2"
+                        ItemsSource="{x:Bind ColorCollection}"
+                        SizeChanged="itemsRepeater_SizeChanged">
+                        <ItemsRepeater.Layout>
+                            <UniformGridLayout />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="media:SolidColorBrush">
+                                <Grid
+                                    Width="112"
+                                    Height="82"
+                                    Margin="4"
+                                    Background="{x:Bind}"
+                                    CornerRadius="4" />
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </ScrollView>
+
+                <AnnotatedScrollBar
+                    x:Name="annotatedScrollBar"
+                    Grid.Column="1"
+                    MaxHeight="500"
+                    Margin="4,0,48,0"
+                    HorizontalAlignment="Right"
+                    DetailLabelRequested="annotatedScrollBar_DetailLabelRequested">
+                    <AnnotatedScrollBar.LabelTemplate>
+                        <!--  This is a necessary workaround for issue: https://github.com/microsoft/microsoft-ui-xaml/issues/12940  -->
+                        <DataTemplate x:DataType="controls:AnnotatedScrollBarLabel">
+                            <Border MinWidth="44">
+                                <TextBlock
+                                    Margin="0,-5,0,-2"
+                                    HorizontalAlignment="Right"
+                                    HorizontalTextAlignment="Right"
+                                    Style="{ThemeResource BodyTextBlockStyle}"
+                                    Text="{x:Bind local:ControlExample.UnboxString(Content)}"
+                                    TextWrapping="NoWrap" />
+                            </Border>
+                        </DataTemplate>
+                    </AnnotatedScrollBar.LabelTemplate>
+                </AnnotatedScrollBar>
+            </Grid>
+        </local:ControlExample>
+
+        <local:ControlExample HeaderText="With AnnotatedScrollBarHelper.AcrylicWorkaround, you got acrylic on the tooltip">
+            <local:ControlExample.Resources>
+                <SolidColorBrush x:Key="ControlExampleDisplayBrush" Color="Transparent" />
+                <SolidColorBrush x:Key="GalleryBackgroundBrush" Color="Transparent" />
+            </local:ControlExample.Resources>
+
+            <Grid ColumnDefinitions="*, Auto">
+                <ScrollView
+                    x:Name="scrollView2"
+                    MaxWidth="800"
+                    MaxHeight="500"
+                    Background="LightGray"
+                    VerticalScrollBarVisibility="Hidden">
+                    <ItemsRepeater
+                        x:Name="itemsRepeater2"
+                        Margin="2"
+                        ItemsSource="{x:Bind ColorCollection}"
+                        SizeChanged="itemsRepeater_SizeChanged">
+                        <ItemsRepeater.Layout>
+                            <UniformGridLayout />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="media:SolidColorBrush">
+                                <Grid
+                                    Width="112"
+                                    Height="82"
+                                    Margin="4"
+                                    Background="{x:Bind}"
+                                    CornerRadius="4" />
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </ScrollView>
+
+                <AnnotatedScrollBar
+                    x:Name="annotatedScrollBar2"
+                    Grid.Column="1"
+                    MaxHeight="500"
+                    Margin="4,0,48,0"
+                    HorizontalAlignment="Right"
+                    essential:AnnotatedScrollBarHelper.AcrylicWorkaround="True"
+                    DetailLabelRequested="annotatedScrollBar_DetailLabelRequested">
+                    <AnnotatedScrollBar.LabelTemplate>
+                        <!--  Same as above  -->
+                        <DataTemplate x:DataType="controls:AnnotatedScrollBarLabel">
+                            <Border MinWidth="44">
+                                <TextBlock
+                                    Margin="0,-5,0,-2"
+                                    HorizontalAlignment="Right"
+                                    HorizontalTextAlignment="Right"
+                                    Style="{ThemeResource BodyTextBlockStyle}"
+                                    Text="{x:Bind local:ControlExample.UnboxString(Content)}"
+                                    TextWrapping="NoWrap" />
+                            </Border>
+                        </DataTemplate>
+                    </AnnotatedScrollBar.LabelTemplate>
+                </AnnotatedScrollBar>
+            </Grid>
+        </local:ControlExample>
+    </StackPanel>
+</Page>

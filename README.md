@@ -151,6 +151,7 @@ You can reference Github Action for detailed build steps.
 |NumberBoxHelper | :x: | :white_check_mark: | WinRT component
 |TeachingTipHelper | :x: | :white_check_mark: | WinRT component
 |ColorPickerHelper | :x: | :white_check_mark: | WinRT component
+|AnnotatedScrollBarHelper | :x: | :white_check_mark: | WinRT component
 
 *means additional settings required, see the sections for info
 
@@ -1532,3 +1533,17 @@ The WinUI3's built-in `ColorPicker` does not dismiss its `ToolTip` correctly. We
     IsAlphaEnabled="True" />
 ```
 ![](assets/colorpicker-tooltip-fixed.gif)
+
+## AnnotatedScrollBarHelper
+The WinUI3's built-in `ScrollBar` does not have Acrylic background. We fixed it for you. To use it, simply add `AnnotatedScrollBarHelper.AcrylicWorkaround="True"` as an attached property on your `ScrollBar`.
+```
+<AnnotatedScrollBar
+    HorizontalAlignment="Right"
+    essential:AnnotatedScrollBarHelper.AcrylicWorkaround="True"
+    DetailLabelRequested="annotatedScrollBar_DetailLabelRequested">
+    ...
+</AnnotatedScrollBar>
+```
+| |Before|After|
+|-|------|-----|
+|Dark|![](assets/annotatedscrollbar-original-dark.png)|![](assets/annotatedscrollbar-fixed-dark.png)|

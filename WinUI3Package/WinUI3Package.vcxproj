@@ -306,6 +306,10 @@
     </ClInclude>
     <ClInclude Include="AcrylicVisualWithBoundedCornerRadius.h" />
     <ClInclude Include="AnimatedToolTipPlacement.h" />
+    <ClInclude Include="AnnotatedScrollBarHelper.h">
+      <DependentUpon>AnnotatedScrollBarHelper.idl</DependentUpon>
+      <SubType>Code</SubType>
+    </ClInclude>
     <ClInclude Include="AutoSuggestBoxHelper.h">
       <DependentUpon>AutoSuggestBoxHelper.idl</DependentUpon>
       <SubType>Code</SubType>
@@ -636,6 +640,10 @@
       <SubType>Code</SubType>
     </ClCompile>
     <ClCompile Include="AnimatedToolTipPlacement.cpp" />
+    <ClCompile Include="AnnotatedScrollBarHelper.cpp">
+      <DependentUpon>AnnotatedScrollBarHelper.idl</DependentUpon>
+      <SubType>Code</SubType>
+    </ClCompile>
     <ClCompile Include="AutoSuggestBoxHelper.cpp">
       <DependentUpon>AutoSuggestBoxHelper.idl</DependentUpon>
       <SubType>Code</SubType>
@@ -909,6 +917,9 @@
   </ItemGroup>
   <ItemGroup>
     <Midl Include="AcrylicVisual.idl">
+      <SubType>Designer</SubType>
+    </Midl>
+    <Midl Include="AnnotatedScrollBarHelper.idl">
       <SubType>Designer</SubType>
     </Midl>
     <Midl Include="AutoSuggestBoxHelper.idl">
