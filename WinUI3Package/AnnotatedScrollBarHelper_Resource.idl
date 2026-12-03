@@ -1,0 +1,8 @@
+namespace WinUI3Package
+{
+    [default_interface]
+	runtimeclass AnnotatedScrollBarHelper_Resource : Microsoft.UI.Xaml.ResourceDictionary
+    {
+        AnnotatedScrollBarHelper_Resource();
+    }
+}

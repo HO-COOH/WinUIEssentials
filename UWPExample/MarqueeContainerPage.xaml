@@ -114,8 +114,8 @@
                     </x:String>
                 </local:CodeSource.Code>
                 <local:CodeSource.Substitutions>
-                    <local:ControlExampleSubstitution Key="0" Value="{x:Bind local:ControlExample.UnboxString(((ComboBoxItem)MarqueeBehaviorComboBox.SelectedItem).Content), Mode=OneWay}" />
-                    <local:ControlExampleSubstitution Key="1" Value="{x:Bind local:ControlExample.UnboxString(((ComboBoxItem)MarqueeDirectionComboBox.SelectedItem).Content), Mode=OneWay}" />
+                    <local:ControlExampleSubstitution Key="0" Value="{x:Bind essential:Convert.UnboxString(((ComboBoxItem)MarqueeBehaviorComboBox.SelectedItem).Content), Mode=OneWay}" />
+                    <local:ControlExampleSubstitution Key="1" Value="{x:Bind essential:Convert.UnboxString(((ComboBoxItem)MarqueeDirectionComboBox.SelectedItem).Content), Mode=OneWay}" />
                     <local:ControlExampleSubstitution Key="2" Value="{x:Bind FontSizeSlider.Value, Mode=OneWay}" />
                     <local:ControlExampleSubstitution Key="3" Value="{x:Bind SpaceIntervalSlider.Value, Mode=OneWay}" />
                     <local:ControlExampleSubstitution Key="4" Value="{x:Bind local:ControlExample.BooleanToString(PauseOnHoverToggle.IsOn), Mode=OneWay}" />

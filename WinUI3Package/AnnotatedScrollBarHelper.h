@@ -12,9 +12,21 @@ namespace winrt::WinUI3Package::implementation
 			winrt::Microsoft::UI::Xaml::Controls::AnnotatedScrollBar const& annotatedScrollBar,
 			bool value
 		);
+
+		static winrt::Microsoft::UI::Xaml::DependencyProperty LabelWorkaroundProperty();
+		static bool GetLabelWorkaround(winrt::Microsoft::UI::Xaml::Controls::AnnotatedScrollBar const& annotatedScrollBar);
+		static void SetLabelWorkaround(
+			winrt::Microsoft::UI::Xaml::Controls::AnnotatedScrollBar const& annotatedScrollBar,
+			bool value
+		);
     private:
 		static winrt::Microsoft::UI::Xaml::DependencyProperty s_acrylicWorkaroundProperty;
+		static winrt::Microsoft::UI::Xaml::DependencyProperty s_labelWorkaroundProperty;
 		static void acrylicWorkaroundChanged(
+			winrt::Microsoft::UI::Xaml::DependencyObject const& object,
+			winrt::Microsoft::UI::Xaml::DependencyPropertyChangedEventArgs const& arg
+		);
+		static void labelWorkaroundChanged(
 			winrt::Microsoft::UI::Xaml::DependencyObject const& object,
 			winrt::Microsoft::UI::Xaml::DependencyPropertyChangedEventArgs const& arg
 		);

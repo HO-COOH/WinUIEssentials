@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:essential="using:WinUI3Package"
     xmlns:local="using:WinUI3Example"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
@@ -37,7 +38,7 @@ Taskbar::SetProgressValue(MainHwnd(), {1});
                     </x:String>
                 </local:CodeSource.Code>
                 <local:CodeSource.Substitutions>
-                    <local:ControlExampleSubstitution Key="0" Value="{x:Bind local:ControlExample.UnboxString(StateComboBox.SelectedItem), Mode=OneWay}" />
+                    <local:ControlExampleSubstitution Key="0" Value="{x:Bind essential:Convert.UnboxString(StateComboBox.SelectedItem), Mode=OneWay}" />
                     <local:ControlExampleSubstitution Key="1" Value="{x:Bind ProgressSlider.Value, Mode=OneWay}" />
                 </local:CodeSource.Substitutions>
             </local:CodeSource>

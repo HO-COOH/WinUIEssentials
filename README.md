@@ -1535,8 +1535,10 @@ The WinUI3's built-in `ColorPicker` does not dismiss its `ToolTip` correctly. We
 ![](assets/colorpicker-tooltip-fixed.gif)
 
 ## AnnotatedScrollBarHelper
-The WinUI3's built-in `ScrollBar` does not have Acrylic background. We fixed it for you. To use it, simply add `AnnotatedScrollBarHelper.AcrylicWorkaround="True"` as an attached property on your `ScrollBar`.
-```
+- AcrylicWorkaround
+
+The WinUI3's built-in `AnnotatedScrollBar` does not have Acrylic background. We fixed it for you. To use it, simply add `AnnotatedScrollBarHelper.AcrylicWorkaround="True"` as an attached property on your `AnnotatedScrollBar`.
+```xml
 <AnnotatedScrollBar
     HorizontalAlignment="Right"
     essential:AnnotatedScrollBarHelper.AcrylicWorkaround="True"
@@ -1547,3 +1549,15 @@ The WinUI3's built-in `ScrollBar` does not have Acrylic background. We fixed it 
 | |Before|After|
 |-|------|-----|
 |Dark|![](assets/annotatedscrollbar-original-dark.png)|![](assets/annotatedscrollbar-fixed-dark.png)|
+
+- LabelWorkaround
+
+In C++/WinRT, WinUI3's built-in `AnnotatedScrollBar` [fails to display string-based `AnnotatedScrollBarLabel`s](https://github.com/microsoft/microsoft-ui-xaml/issues/12940) because `AnnotatedScrollBarLabel` lacks `[bindable]` in IDL, causing `{Binding Content}` in its default `LabelTemplate` to fail at runtime. 
+To fix it, simply add `essential:AnnotatedScrollBarHelper.LabelWorkaround="True"` as an attached property on your `AnnotatedScrollBar`.
+It only applies the string template when `AnnotatedScrollBarLabel.Content` is a string, and preserves any custom `LabelTemplate` (`DataTemplate` or `DataTemplateSelector`) for non-string labels.
+```xml
+<AnnotatedScrollBar
+    HorizontalAlignment="Right"
+    essential:AnnotatedScrollBarHelper.LabelWorkaround="True"
+    DetailLabelRequested="annotatedScrollBar_DetailLabelRequested" />
+```

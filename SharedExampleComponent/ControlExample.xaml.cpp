@@ -308,11 +308,6 @@ namespace winrt::PackageRoot::implementation
 		return result;
 	}
 
-	winrt::hstring ControlExample::UnboxString(winrt::Windows::Foundation::IInspectable const& value) 
-	{ 
-		return winrt::unbox_value_or(value, L""); 
-	}
-
 	winrt::hstring ControlExample::BooleanToString(bool value)
 	{
 		return value ? L"True" : L"False";

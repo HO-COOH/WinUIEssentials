@@ -45,7 +45,6 @@ namespace winrt::PackageRoot::implementation
 		void Substitutions(winrt::Windows::Foundation::Collections::IVector<winrt::PackageRoot::ControlExampleSubstitution> const& value);
 		static winrt::WinUINamespace::UI::Xaml::DependencyProperty SubstitutionsProperty();
 
-		static winrt::hstring UnboxString(winrt::Windows::Foundation::IInspectable const& value);
 		static winrt::hstring BooleanToString(bool value);
 
 		winrt::Windows::Foundation::Collections::IVector<winrt::Windows::Foundation::IInspectable> CodeItems();

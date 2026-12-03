@@ -63,6 +63,8 @@ namespace winrt::PackageRoot::implementation
 		{
 			return static_cast<int32_t>(value);
 		}
+
+		static winrt::hstring UnboxString(winrt::Windows::Foundation::IInspectable const& value);
     };
 }
 

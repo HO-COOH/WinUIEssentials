@@ -118,6 +118,9 @@
     <ClCompile Include="TeachingTipOutline.cpp">
       <Filter>Controls\Helpers\TeachingTip</Filter>
     </ClCompile>
+    <ClCompile Include="AnnotatedScrollBarLabelTemplateSelector.cpp">
+      <Filter>Controls\Helpers\AnnotatedScrollBar</Filter>
+    </ClCompile>
     <ClCompile Include="BindingHelper.cpp">
       <Filter>Controls\Helpers</Filter>
     </ClCompile>
@@ -406,6 +409,9 @@
     <ClInclude Include="TeachingTipOutline.h">
       <Filter>Controls\Helpers\TeachingTip</Filter>
     </ClInclude>
+    <ClInclude Include="AnnotatedScrollBarLabelTemplateSelector.h">
+      <Filter>Controls\Helpers\AnnotatedScrollBar</Filter>
+    </ClInclude>
     <ClInclude Include="BindingHelper.h">
       <Filter>Controls\Helpers</Filter>
     </ClInclude>
@@ -540,6 +546,9 @@
     </Filter>
     <Filter Include="Controls\Helpers\TeachingTip">
       <UniqueIdentifier>{6c0a71c5-03ae-475e-8e83-d2e9e5264d15}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Controls\Helpers\AnnotatedScrollBar">
+      <UniqueIdentifier>{ca63d089-9fa2-4753-8a93-797d77a26098}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -702,7 +711,7 @@
       <Filter>Controls\Helpers</Filter>
     </Midl>
     <Midl Include="AnnotatedScrollBarHelper.idl">
-      <Filter>Controls\Helpers</Filter>
+      <Filter>Controls\Helpers\AnnotatedScrollBar</Filter>
     </Midl>
   </ItemGroup>
   <ItemGroup>
@@ -753,6 +762,9 @@
     </Page>
     <Page Include="ModernStandardWindowContextMenu_Resource.xaml">
       <Filter>Windows\WindowContextMenu</Filter>
+    </Page>
+    <Page Include="AnnotatedScrollBarHelper_Resource.xaml">
+      <Filter>Controls\Helpers\AnnotatedScrollBar</Filter>
     </Page>
   </ItemGroup>
 </Project>

@@ -31,5 +31,7 @@ namespace PackageRoot
         static WinUINamespace.UI.Xaml.Visibility ReverseVisibility(WinUINamespace.UI.Xaml.Visibility value);
 
 		static Int32 UInt32ToInt32(UInt32 value);
+
+		static String UnboxString(Object value);
     }
 }

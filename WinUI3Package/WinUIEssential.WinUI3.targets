@@ -51,6 +51,10 @@
             <IsWinMDFile>true</IsWinMDFile>
             <Implementation>WinUI3Package.dll</Implementation>
         </Reference>
+        <ContentWithTargetPath Include="$(MSBuildThisFileDirectory)..\..\lib\native\Debug\x64\WinUI3Package\AnnotatedScrollBarHelper_Resource.xbf">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <TargetPath>WinUI3Package/AnnotatedScrollBarHelper_Resource.xbf</TargetPath>
+        </ContentWithTargetPath>
         <ContentWithTargetPath Include="$(MSBuildThisFileDirectory)..\..\lib\native\Debug\x64\WinUI3Package\GroupBox_Resource.xbf">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
             <TargetPath>WinUI3Package/GroupBox_Resource.xbf</TargetPath>
@@ -103,6 +107,10 @@
             <IsWinMDFile>true</IsWinMDFile>
             <Implementation>WinUI3Package.dll</Implementation>
         </Reference>
+        <ContentWithTargetPath Include="$(MSBuildThisFileDirectory)..\..\lib\native\Debug\ARM64\WinUI3Package\AnnotatedScrollBarHelper_Resource.xbf">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <TargetPath>WinUI3Package/AnnotatedScrollBarHelper_Resource.xbf</TargetPath>
+        </ContentWithTargetPath>
         <ContentWithTargetPath Include="$(MSBuildThisFileDirectory)..\..\lib\native\Debug\ARM64\WinUI3Package\GroupBox_Resource.xbf">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
             <TargetPath>WinUI3Package/GroupBox_Resource.xbf</TargetPath>

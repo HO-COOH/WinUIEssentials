@@ -310,6 +310,11 @@
       <DependentUpon>AnnotatedScrollBarHelper.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
+    <ClInclude Include="AnnotatedScrollBarHelper_Resource.xaml.h">
+      <DependentUpon>AnnotatedScrollBarHelper_Resource.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </ClInclude>
+    <ClInclude Include="AnnotatedScrollBarLabelTemplateSelector.h" />
     <ClInclude Include="AutoSuggestBoxHelper.h">
       <DependentUpon>AutoSuggestBoxHelper.idl</DependentUpon>
       <SubType>Code</SubType>
@@ -644,6 +649,11 @@
       <DependentUpon>AnnotatedScrollBarHelper.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClCompile>
+    <ClCompile Include="AnnotatedScrollBarHelper_Resource.xaml.cpp">
+      <DependentUpon>AnnotatedScrollBarHelper_Resource.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </ClCompile>
+    <ClCompile Include="AnnotatedScrollBarLabelTemplateSelector.cpp" />
     <ClCompile Include="AutoSuggestBoxHelper.cpp">
       <DependentUpon>AutoSuggestBoxHelper.idl</DependentUpon>
       <SubType>Code</SubType>
@@ -922,6 +932,10 @@
     <Midl Include="AnnotatedScrollBarHelper.idl">
       <SubType>Designer</SubType>
     </Midl>
+    <Midl Include="AnnotatedScrollBarHelper_Resource.idl">
+      <DependentUpon>AnnotatedScrollBarHelper_Resource.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Midl>
     <Midl Include="AutoSuggestBoxHelper.idl">
       <SubType>Designer</SubType>
     </Midl>
@@ -1094,6 +1108,9 @@
     </Midl>
   </ItemGroup>
   <ItemGroup>
+    <Page Include="AnnotatedScrollBarHelper_Resource.xaml">
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="DefaultTableContextMenu.xaml">
       <SubType>Designer</SubType>
     </Page>

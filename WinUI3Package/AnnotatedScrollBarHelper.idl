@@ -5,5 +5,9 @@ namespace WinUI3Package
         static Microsoft.UI.Xaml.DependencyProperty AcrylicWorkaroundProperty{ get; };
         static Boolean GetAcrylicWorkaround(Microsoft.UI.Xaml.Controls.AnnotatedScrollBar annotatedScrollBar);
         static void SetAcrylicWorkaround(Microsoft.UI.Xaml.Controls.AnnotatedScrollBar annotatedScrollBar, Boolean value);
+    
+        static Microsoft.UI.Xaml.DependencyProperty LabelWorkaroundProperty{ get; };
+        static Boolean GetLabelWorkaround(Microsoft.UI.Xaml.Controls.AnnotatedScrollBar annotatedScrollBar);
+        static void SetLabelWorkaround(Microsoft.UI.Xaml.Controls.AnnotatedScrollBar annotatedScrollBar, Boolean value);
     }
 }

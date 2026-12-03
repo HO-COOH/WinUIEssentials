@@ -39,7 +39,6 @@ namespace PackageRoot
 
         Windows.Foundation.Collections.IVector<Object> CodeItems{ get; };
 
-        static String UnboxString(Object value);
         static String BooleanToString(Boolean value);
     }
 }

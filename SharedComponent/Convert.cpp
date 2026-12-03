@@ -76,4 +76,9 @@ namespace winrt::PackageRoot::implementation
     {
         return StringToBool(value) ? winrt::WinUINamespace::UI::Xaml::Visibility::Collapsed : winrt::WinUINamespace::UI::Xaml::Visibility::Visible;
     }
+
+	winrt::hstring Convert::UnboxString(winrt::Windows::Foundation::IInspectable const& value)
+	{
+        return winrt::unbox_value_or(value, L"");
+	}
 }
