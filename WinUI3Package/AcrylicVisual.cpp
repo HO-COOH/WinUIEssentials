@@ -11,7 +11,8 @@
 namespace winrt::WinUI3Package::implementation
 {
 	static inline winrt::Microsoft::UI::Composition::SystemBackdrops::SystemBackdropTheme elementThemeToBackdropTheme(
-		winrt::Microsoft::UI::Xaml::ElementTheme const& theme)
+		winrt::Microsoft::UI::Xaml::ElementTheme theme
+	)
 	{
 		switch (theme)
 		{

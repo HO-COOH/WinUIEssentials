@@ -11,9 +11,9 @@ namespace winrt::WinUI3Package::implementation
     struct CustomAcrylicBackdrop :
         CustomAcrylicBackdropT<CustomAcrylicBackdrop, CustomBackdropBase>,
         EnsureDependencyProperty<CustomAcrylicBackdrop>,
-        CustomBackdropImplBase<CustomAcrylicBackdrop, 100>
+        CustomBackdropImplBase<100>
     {
-        friend class CustomBackdropImplBase<CustomAcrylicBackdrop, 100>;
+        friend class CustomBackdropImplBase<100>;
 
         static void EnsureDependencyProperties();
 
@@ -52,8 +52,6 @@ namespace winrt::WinUI3Package::implementation
         winrt::Microsoft::UI::Composition::SystemBackdrops::DesktopAcrylicController m_controller{ nullptr };
 
         OverrideChecker m_overrideChecker;
-
-
 
         static winrt::Microsoft::UI::Xaml::DependencyProperty s_kindProperty;
         static winrt::Microsoft::UI::Xaml::DependencyProperty s_requestedThemeProperty;

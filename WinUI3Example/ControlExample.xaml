@@ -41,8 +41,11 @@
                 <Setter Property="BorderThickness" Value="1,1,1,0" />
                 <Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
             </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
 
-
+    <Grid x:Name="rootGrid">
+        <Grid.Resources>
             <!--
                 The left margin takes the place of the icon StackPanel's Spacing, to stay in sync
                 with UWPExample: UWP's StackPanel charges Spacing for Collapsed children too
@@ -57,11 +60,7 @@
                 <Setter Property="Margin" Value="8,-6,0,0" />
                 <Setter Property="Opacity" Value="0.7" />
             </Style>
-        </ResourceDictionary>
-    </UserControl.Resources>
-
-    <Grid x:Name="rootGrid">
-
+        </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />

@@ -55,13 +55,13 @@ public:
 	 * @param hwnd the window handle
 	 * @param self the backdrop derived class instance pointer
 	 */
-	static void Set(HWND hwnd, Derived* self)
+	static void Set(HWND hwnd, Derived& self)
 	{
 		winrt::check_bool(SetWindowSubclass(
 			hwnd,
 			&BackdropWindowActiveStateWorkaroundHandler<Derived, SubclassId>::windowActiveStateWorkaroundHandler,
 			SubclassId,
-			reinterpret_cast<DWORD_PTR>(self)
+			reinterpret_cast<DWORD_PTR>(&self)
 		));
 	}
 

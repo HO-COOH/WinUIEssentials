@@ -42,7 +42,11 @@
                 <Setter Property="BorderThickness" Value="1,1,1,0" />
                 <Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
             </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
 
+    <Grid x:Name="rootGrid">
+        <Grid.Resources>
             <!--  We cannot use StackPanel.Spacing for the icons spacing. See this https://github.com/microsoft/microsoft-ui-xaml/issues/916  -->
             <Style TargetType="Viewbox">
                 <Setter Property="Width" Value="20" />
@@ -51,11 +55,7 @@
                 <Setter Property="Margin" Value="8,-6,0,0" />
                 <Setter Property="Opacity" Value="0.7" />
             </Style>
-        </ResourceDictionary>
-    </UserControl.Resources>
-
-    <Grid x:Name="rootGrid">
-
+        </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />

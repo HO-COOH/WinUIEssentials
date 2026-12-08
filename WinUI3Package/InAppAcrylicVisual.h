@@ -8,7 +8,7 @@
 
 namespace winrt::WinUI3Package::implementation
 {
-    struct InAppAcrylicVisual : InAppAcrylicVisualT<InAppAcrylicVisual>, PlacementVisualBase<InAppAcrylicVisual>
+    struct InAppAcrylicVisual : InAppAcrylicVisualT<InAppAcrylicVisual>, PlacementVisualBase
     {
         InAppAcrylicVisual();
     private:

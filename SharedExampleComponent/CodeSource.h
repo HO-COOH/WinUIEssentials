@@ -36,7 +36,10 @@ namespace winrt::PackageRoot::implementation
 
         std::wstring FormatCode();
 
-        winrt::PackageRoot::Language CodeLanguage();
+        constexpr winrt::PackageRoot::Language CodeLanguage() const noexcept
+        {
+            return m_codeLanguage;
+        }
 
         //Called by ControlExampleSubstitution::Value(hstring)
         void OnSubstitutionValueChanged();
@@ -47,12 +50,6 @@ namespace winrt::PackageRoot::implementation
         winrt::Windows::Foundation::Uri m_codeUrl{ nullptr };
         winrt::Windows::Foundation::Uri m_fileUri{ nullptr };
         winrt::com_ptr<ControlExampleSubstitutions> m_substitutions = winrt::make_self<ControlExampleSubstitutions>();
-
-        template<typename String, typename... Args>
-        static auto vFormat(String&& code, Args&&... args)
-        {
-            return std::vformat(code, std::make_wformat_args(args...));
-        }
     };
 }
 

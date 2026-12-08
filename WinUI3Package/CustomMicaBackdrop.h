@@ -12,9 +12,9 @@ namespace winrt::WinUI3Package::implementation
     struct CustomMicaBackdrop : 
         CustomMicaBackdropT<CustomMicaBackdrop, CustomBackdropBase>, 
         EnsureDependencyProperty<CustomMicaBackdrop>, 
-        CustomBackdropImplBase<CustomMicaBackdrop, 101>
+        CustomBackdropImplBase<101>
     {
-		friend class CustomBackdropImplBase<CustomMicaBackdrop, 101>;
+		friend class CustomBackdropImplBase<101>;
 
         static void EnsureDependencyProperties();
 

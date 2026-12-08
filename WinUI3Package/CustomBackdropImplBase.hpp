@@ -2,23 +2,13 @@
 #include "HwndHelper.hpp"
 
 //sunclassId: workaround for m_configuration not able to send inactive state when switching to other window created in the same app package
-template<typename DerivedImpl, UINT_PTR subclassId>
+template<UINT_PTR subclassId>
 struct CustomBackdropImplBase
 {
-	friend class BackdropWindowActiveStateWorkaroundHandler<DerivedImpl, subclassId>;
-
 	winrt::Microsoft::UI::Xaml::XamlRoot::Changed_revoker m_xamlRootChangedRevoker;
 	winrt::Microsoft::UI::Xaml::FrameworkElement::ActualThemeChanged_revoker m_actualThemeChangedRevoker;
 	HWND m_hwnd{};
-	WNDPROC m_oldProc{};
-	LONG_PTR m_oldUserData{};
-
 	winrt::Microsoft::UI::Composition::SystemBackdrops::SystemBackdropConfiguration m_configuration{ nullptr };
-
-	DerivedImpl& derived()
-	{
-		return *static_cast<DerivedImpl*>(this);
-	}
 
 	constexpr static winrt::Microsoft::UI::Composition::SystemBackdrops::SystemBackdropTheme toBackdropTheme(winrt::Microsoft::UI::Xaml::ElementTheme theme)
 	{
@@ -33,36 +23,36 @@ struct CustomBackdropImplBase
 		}
 	}
 
-	void OnTargetDisconnected(winrt::Microsoft::UI::Composition::ICompositionSupportsSystemBackdrop const& connectedTarget)
+	template<typename DerivedImpl>
+	void OnTargetDisconnected(this DerivedImpl& self, winrt::Microsoft::UI::Composition::ICompositionSupportsSystemBackdrop const& connectedTarget)
 	{
-		m_actualThemeChangedRevoker.revoke();
-		m_xamlRootChangedRevoker.revoke();
-		derived().disposeController();
-		BackdropWindowActiveStateWorkaroundHandler<DerivedImpl, subclassId>::Unset(m_hwnd);
+		self.m_actualThemeChangedRevoker.revoke();
+		self.m_xamlRootChangedRevoker.revoke();
+		self.disposeController();
+		BackdropWindowActiveStateWorkaroundHandler<DerivedImpl, subclassId>::Unset(self.m_hwnd);
 	}
 
-	void OnTargetConnected(winrt::Microsoft::UI::Composition::ICompositionSupportsSystemBackdrop const& connectedTarget, winrt::Microsoft::UI::Xaml::XamlRoot const& xamlRoot)
+	template<typename DerivedImpl>
+	void OnTargetConnected(this DerivedImpl& self, winrt::Microsoft::UI::Composition::ICompositionSupportsSystemBackdrop const& connectedTarget, winrt::Microsoft::UI::Xaml::XamlRoot const& xamlRoot)
 	{
-		m_configuration = {};
+		self.m_configuration = {};
 
 		//Note: This method will be called before any Property setter get called.
 		//So we do not need to apply the properties in this method
-		derived().makeController(connectedTarget);
-		m_hwnd = GetHwnd(xamlRoot);
-		BackdropWindowActiveStateWorkaroundHandler<DerivedImpl, subclassId>::Set(m_hwnd, static_cast<DerivedImpl*>(this));
-
-		m_oldUserData = GetWindowLongPtr(m_hwnd, GWLP_USERDATA);
+		self.makeController(connectedTarget);
+		self.m_hwnd = GetHwnd(xamlRoot);
+		BackdropWindowActiveStateWorkaroundHandler<DerivedImpl, subclassId>::Set(self.m_hwnd, self);
 
 
-		m_xamlRootChangedRevoker = xamlRoot.Changed(winrt::auto_revoke, [this](winrt::Microsoft::UI::Xaml::XamlRoot const& root, auto&&)
+		self.m_xamlRootChangedRevoker = xamlRoot.Changed(winrt::auto_revoke, [&self](winrt::Microsoft::UI::Xaml::XamlRoot const& root, auto&&)
 		{
 			if (auto content = root.Content(); content != nullptr)
 			{
 				auto element = content.as<winrt::Microsoft::UI::Xaml::FrameworkElement>();
-				changeTheme(content.as<winrt::Microsoft::UI::Xaml::FrameworkElement>().ActualTheme());
-				m_actualThemeChangedRevoker = element.ActualThemeChanged(winrt::auto_revoke, [this](winrt::Microsoft::UI::Xaml::FrameworkElement const& element, auto&&...)
+				self.changeTheme(content.as<winrt::Microsoft::UI::Xaml::FrameworkElement>().ActualTheme());
+				self.m_actualThemeChangedRevoker = element.ActualThemeChanged(winrt::auto_revoke, [&self](winrt::Microsoft::UI::Xaml::FrameworkElement const& element, auto&&...)
 				{
-					changeTheme(element.ActualTheme());
+					self.changeTheme(element.ActualTheme());
 				});
 			}
 		});

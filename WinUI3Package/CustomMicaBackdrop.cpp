@@ -15,13 +15,13 @@ namespace winrt::WinUI3Package::implementation
 		winrt::Microsoft::UI::Composition::ICompositionSupportsSystemBackdrop const& connectedTarget,
 		winrt::Microsoft::UI::Xaml::XamlRoot const& xamlRoot)
 	{
-		CustomBackdropImplBase<CustomMicaBackdrop, 101>::OnTargetConnected(connectedTarget, xamlRoot);
+		CustomBackdropImplBase<101>::OnTargetConnected(connectedTarget, xamlRoot);
 	}
 
 	void CustomMicaBackdrop::OnTargetDisconnected(
 		winrt::Microsoft::UI::Composition::ICompositionSupportsSystemBackdrop const& connectedTarget)
 	{
-		CustomBackdropImplBase<CustomMicaBackdrop, 101>::OnTargetDisconnected(connectedTarget);
+		CustomBackdropImplBase<101>::OnTargetDisconnected(connectedTarget);
 	}
 
 	void CustomMicaBackdrop::EnsureDependencyProperties()

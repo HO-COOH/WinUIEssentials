@@ -136,6 +136,9 @@
     <ClCompile Include="ModalWindowBase.cpp">
       <Filter>Windows</Filter>
     </ClCompile>
+    <ClCompile Include="PlacementVisualBase.cpp">
+      <Filter>Controls\AcrylicVisual</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />

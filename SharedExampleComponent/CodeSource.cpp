@@ -5,6 +5,12 @@
 #endif
 #include "ControlExampleSubstitution.h"
 
+template<typename String, typename... Args>
+static auto vFormat(String&& code, Args&&... args)
+{
+    return std::vformat(code, std::make_wformat_args(args...));
+}
+
 namespace winrt::PackageRoot::implementation
 {
     CodeSource::~CodeSource()
@@ -106,10 +112,6 @@ namespace winrt::PackageRoot::implementation
                 assert(false);
                 return std::wstring{ m_code };
         }
-    }
-    winrt::PackageRoot::Language CodeSource::CodeLanguage()
-    {
-        return m_codeLanguage;
     }
 
     void CodeSource::OnSubstitutionValueChanged()
