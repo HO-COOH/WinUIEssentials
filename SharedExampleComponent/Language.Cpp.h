@@ -18,8 +18,8 @@ namespace ColorCode
 			L"atomic_commit",
 			L"atomic_noexcept",
 			L"auto",
-			L"bitand ",
-			L"bitor ",
+			L"bitand",
+			L"bitor",
 			L"bool",
 			L"break",
 			L"case",
@@ -34,7 +34,7 @@ namespace ColorCode
 			L"const",
 			L"consteval",
 			L"constexpr",
-			L"constinit ",
+			L"constinit",
 			L"const_cast",
 			L"continue",
 			L"contract_assert",
@@ -64,13 +64,13 @@ namespace ColorCode
 			L"mutable",
 			L"namespace",
 			L"new",
-			L"noexcept ",
+			L"noexcept",
 			L"not",
 			L"not_eq",
 			L"nullptr",
 			L"operator",
 			L"or",
-			L"or_eq ",
+			L"or_eq",
 			L"private",
 			L"protected",
 			L"public",
@@ -83,14 +83,14 @@ namespace ColorCode
 			L"signed",
 			L"sizeof",
 			L"static",
-			L"static_assert ",
+			L"static_assert",
 			L"static_cast",
 			L"struct",
 			L"switch",
 			L"synchronized",
 			L"template",
 			L"this",
-			L"thread_local ",
+			L"thread_local",
 			L"throw",
 			L"true",
 			L"try",
@@ -110,9 +110,10 @@ namespace ColorCode
 		};
 
 		//https://cppreference.com/cpp/language/operators
-		constexpr static auto Operator = LR"([+\-*\/%^&|~!=<>,]|\+=|-=|\*=|\/=|%=|\^=|&=|\|=|<<|>>|>>=|<<=|==|!=|<=|>=|<=>|&&|\|\|\+\+|--|->|->*)";
-		constexpr static auto Identifier = LR"([A-Za-z][A-Za-z0-9_]*)";
-		constexpr static auto Function = LR"([A-Za-z][A-Za-z0-9_]*(?=\s*\())";
+		//three chars operator first -> two chars -> single char
+		constexpr static auto Operator = LR"(->\*|>>=|<<=|<=>|\+=|-=|\*=|\/=|%=|\^=|&=|\|=|<<|>>|==|!=|<=|>=|&&|\|\||\+\+|--|->|[+\-*\/%^&|~!=<>,])";
+		constexpr static auto Identifier = LR"([A-Za-z_][A-Za-z0-9_]*)";
+		constexpr static auto Function = LR"([A-Za-z_][A-Za-z0-9_]*(?=\s*\())";
 		constexpr static auto TemplateFunction = LR"([A-Za-z_][A-Za-z0-9_]*(?=<[^<>;{}()]*(?:<[^<>;{}()]*>[^<>;{}()]*)*>\s*\())";
 		constexpr static auto UserType = LR"([A-Z][A-Za-z0-9_]*)"; //only captital letter heuristics, might be incorrect, but good enough for coloring code
 		constexpr static auto TemplateType = LR"([A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*<[^<>;{}()]*(?:<[^<>;{}()]*>[^<>;{}()]*)*>)";

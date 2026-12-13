@@ -60,6 +60,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)TestSvgUrls.hpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ThemeToggleButton.xaml.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Token.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)TokenEmitter.hpp" />
   </ItemGroup>
   <ItemGroup>
     <Midl Include="$(MSBuildThisFileDirectory)AboutPage.idl" />

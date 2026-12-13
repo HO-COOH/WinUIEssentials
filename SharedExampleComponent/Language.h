@@ -5,6 +5,7 @@
 #include <unordered_set>
 #include "LanguageRule.h"
 #include "Token.h"
+#include "TokenEmitter.hpp"
 
 namespace ColorCode
 {
@@ -26,15 +27,8 @@ namespace ColorCode
 			auto const data = source.data();
 			auto const length = source.size();
 
+			TokenEmitter onTokenEmitter{ length, onToken };
 			size_t pos{};
-			size_t plainTextStart{};
-
-			auto flushPlainText = [&](size_t end) 
-			{
-				if (end > plainTextStart)
-					onToken(Token{ Scope::PlainText, plainTextStart, end - plainTextStart });
-			};
-
 			std::match_results<wchar_t const*> match;
 			while (pos < source.size())
 			{
@@ -56,10 +50,8 @@ namespace ColorCode
 						if (auto iter = language.m_keywords.find(token); iter != language.m_keywords.end())
 							scope = Scope::Keyword;
 						
-						flushPlainText(pos);
-						onToken(Token{ scope, pos, length });
+						onTokenEmitter.Emit(scope, pos, length);
 						pos += length;
-						plainTextStart = pos;
 						matched = true;
 						break;
 					}
@@ -78,7 +70,6 @@ namespace ColorCode
 				}
 			}
 
-			flushPlainText(pos);
 		}
 	};
 }

@@ -95,6 +95,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)NugetPackageInfo.h">
       <Filter>AboutPage</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)TokenEmitter.hpp">
+      <Filter>ColorCode</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Midl Include="$(MSBuildThisFileDirectory)Language.idl" />

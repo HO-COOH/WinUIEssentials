@@ -6,7 +6,7 @@ namespace ColorCode
 	struct Token
 	{
 		Scope scope;
-		size_t start;
-		size_t length;
+		uint32_t start;
+		uint32_t length;
 	};
 }
