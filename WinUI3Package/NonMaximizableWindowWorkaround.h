@@ -1,31 +1,21 @@
 ﻿#pragma once
 
 #include "NonMaximizableWindowWorkaround.g.h"
+#include "WindowSubclass.hpp"
 
 namespace winrt::WinUI3Package::implementation
 {
     struct NonMaximizableWindowWorkaround : NonMaximizableWindowWorkaroundT<NonMaximizableWindowWorkaround>
     {
         NonMaximizableWindowWorkaround() = default;
-		NonMaximizableWindowWorkaround(winrt::Microsoft::UI::Xaml::Window const& window, bool m_isMaximizable);
-
-        ~NonMaximizableWindowWorkaround();
+		NonMaximizableWindowWorkaround(winrt::Microsoft::UI::Xaml::Window const& window, bool isMaximizable);
 
         winrt::Microsoft::UI::Xaml::Window Window();
         void Window(winrt::Microsoft::UI::Xaml::Window const& value);
 
         bool IsMaximizable();
         void IsMaximizable(bool value);
-
     private:
-        winrt::weak_ref<winrt::Microsoft::UI::Xaml::Window> m_window{ nullptr };
-        std::optional<bool> m_isMaximizable;
-		HWND m_hwnd{};
-
-        bool m_registered{};
-
-        constexpr static UINT SubClassId = 102;
-        void setSubClassIfNeeded();
         static LRESULT CALLBACK subclassProc(
             HWND hwnd,
             UINT msg,
@@ -35,7 +25,8 @@ namespace winrt::WinUI3Package::implementation
             DWORD_PTR dwRefData
         );
 
-        void set();
+        std::optional<bool> m_isMaximizable;
+        WindowSubclass<&subclassProc> m_subclass{ this };
     };
 }
 

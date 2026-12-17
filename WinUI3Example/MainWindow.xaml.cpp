@@ -19,7 +19,7 @@ namespace winrt::WinUI3Example::implementation
 {
 	HWND MainWindow::Hwnd;
 
-	MainWindow::MainWindow()
+	MainWindow::MainWindow() : WindowCloseBlankBackgroundWorkaround{ Window() }
 	{
 		Hwnd = GetHwnd(Window());
 	}

@@ -9,11 +9,11 @@
 #include <winrt/Microsoft.UI.Xaml.Markup.h>
 #include "ButtonAnimations.h"
 #include "NavigationHelper.h"
-
+#include <WindowCloseBlankBackgroundWorkaround.hpp>
 
 namespace winrt::WinUI3Example::implementation
 {
-    struct MainWindow : MainWindowT<MainWindow>
+    struct MainWindow : MainWindowT<MainWindow>, WindowCloseBlankBackgroundWorkaround
     {
         MainWindow();
 

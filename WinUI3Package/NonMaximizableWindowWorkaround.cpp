@@ -4,31 +4,32 @@
 #include "NonMaximizableWindowWorkaround.g.cpp"
 #endif
 #include "HwndHelper.hpp"
-#include "CommCtrl.h"
+
+static void setMaximizableBox(HWND hwnd, bool isMaximizable)
+{
+	auto const style = GetWindowLongPtr(hwnd, GWL_STYLE);
+	SetWindowLongPtr(hwnd, GWL_STYLE, isMaximizable ? style | WS_MAXIMIZEBOX : style & ~WS_MAXIMIZEBOX);
+}
 
 namespace winrt::WinUI3Package::implementation
 {
 	winrt::Microsoft::UI::Xaml::Window NonMaximizableWindowWorkaround::Window()
 	{
-		return m_window.get();
+		throw winrt::hresult_not_implemented{ L"NonMaximizableWindowWorkaround.Window is write-only" };
 	}
 
-	NonMaximizableWindowWorkaround::NonMaximizableWindowWorkaround(winrt::Microsoft::UI::Xaml::Window const& window, bool m_isMaximizable) : m_hwnd(GetHwnd(window)), m_isMaximizable(m_isMaximizable)
+	NonMaximizableWindowWorkaround::NonMaximizableWindowWorkaround(winrt::Microsoft::UI::Xaml::Window const& window, bool isMaximizable) : m_isMaximizable(isMaximizable)
 	{
-		set();
-	}
-
-	NonMaximizableWindowWorkaround::~NonMaximizableWindowWorkaround()
-	{
-		if (m_registered && m_hwnd)
-			RemoveWindowSubclass(m_hwnd, subclassProc, SubClassId);
+		Window(window);
 	}
 
 	void NonMaximizableWindowWorkaround::Window(winrt::Microsoft::UI::Xaml::Window const& value)
 	{
-		m_window = value;
-		if (m_isMaximizable)
-			set();
+		auto const hwnd = value ? GetHwnd(value) : nullptr;
+		m_subclass = hwnd;
+
+		if (hwnd && m_isMaximizable)
+			setMaximizableBox(hwnd, *m_isMaximizable);
 	}
 
 	bool NonMaximizableWindowWorkaround::IsMaximizable()
@@ -39,61 +40,19 @@ namespace winrt::WinUI3Package::implementation
 	void NonMaximizableWindowWorkaround::IsMaximizable(bool value)
 	{
 		m_isMaximizable = value;
-		if (m_window.get())
-		{
-			if (m_isMaximizable)
-				set();
-		}
+
+		if (HWND const hwnd{ m_subclass }; hwnd)
+			setMaximizableBox(hwnd, value);
 	}
 
-	void NonMaximizableWindowWorkaround::setSubClassIfNeeded()
+	LRESULT CALLBACK NonMaximizableWindowWorkaround::subclassProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam, UINT_PTR, DWORD_PTR dwRefData)
 	{
-		if (m_registered)
-			return;
-
-
-		if (SetWindowSubclass(m_hwnd, &subclassProc, SubClassId, reinterpret_cast<DWORD_PTR>(this)))
-		{
-			m_registered = true;
-		}
-	}
-
-	LRESULT CALLBACK NonMaximizableWindowWorkaround::subclassProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam, UINT_PTR uIdSubclass, DWORD_PTR dwRefData)
-	{
-		if (uIdSubclass != SubClassId)
-			return DefSubclassProc(hwnd, msg, wparam, lparam);
-
-		if (msg == WM_SYSCOMMAND && wparam == SC_MAXIMIZE)
-		{
-			auto ptr = reinterpret_cast<NonMaximizableWindowWorkaround*>(dwRefData);
-			if (!*ptr->m_isMaximizable)
-				return 1;
-		}
-		if (msg == WM_NCDESTROY)
-		{
-			// Remove subclass before window is destroyed
-			RemoveWindowSubclass(hwnd, subclassProc, uIdSubclass);
-			auto ptr = reinterpret_cast<NonMaximizableWindowWorkaround*>(dwRefData);
-			ptr->m_registered = false;
-			return DefSubclassProc(hwnd, msg, wparam, lparam);
-		}
+		// The window can be subclassed before IsMaximizable is set, so only block when it is explicitly false
+		if (msg == WM_SYSCOMMAND && wparam == SC_MAXIMIZE &&
+			reinterpret_cast<NonMaximizableWindowWorkaround*>(dwRefData)->m_isMaximizable == false)
+			return 1;
 
 		return DefSubclassProc(hwnd, msg, wparam, lparam);
 	}
 
-	void NonMaximizableWindowWorkaround::set()
-	{
-		auto window = m_window.get();
-		if (!window) 
-			return;
-		m_hwnd = GetHwnd(window);
-		SetWindowLongPtr(
-			m_hwnd,
-			GWL_STYLE,
-			*m_isMaximizable ?
-			GetWindowLongPtr(m_hwnd, GWL_STYLE) | WS_MAXIMIZEBOX :
-			GetWindowLongPtr(m_hwnd, GWL_STYLE) & ~WS_MAXIMIZEBOX
-		);
-		setSubClassIfNeeded();
-	}
 }

@@ -8,16 +8,23 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <local:ControlExample HeaderText="NonResizableWindowWorkaround">
-        <StackPanel Spacing="5">
-            <Button x:Name="NormalButton" Click="NormalButton_Click">Click to open a normal Non-Resizable window</Button>
-            <Button x:Name="WorkaroundButton" Click="WorkaroundButton_Click">Click to open a Non-Resizable window with NonResizableWindowWorkaround workaround</Button>
-        </StackPanel>
+    <StackPanel Style="{StaticResource ControlExamplesStackPanelStyle}">
+        <InfoBar
+            Title="Deprecated!"
+            IsOpen="True"
+            Message="This workaround is no longer needed after Windows App SDK 1.8, the issue is fixed."
+            Severity="Warning" />
 
-        <local:ControlExample.Xaml>
-            <local:CodeSource>
-                <local:CodeSource.Code>
-                    <x:String xml:space="preserve">&lt;Window
+        <local:ControlExample HeaderText="NonResizableWindowWorkaround">
+            <StackPanel Spacing="5">
+                <Button x:Name="NormalButton" Click="NormalButton_Click">Click to open a normal Non-Resizable window</Button>
+                <Button x:Name="WorkaroundButton" Click="WorkaroundButton_Click">Click to open a Non-Resizable window with NonResizableWindowWorkaround workaround</Button>
+            </StackPanel>
+
+            <local:ControlExample.Xaml>
+                <local:CodeSource>
+                    <local:CodeSource.Code>
+                        <x:String xml:space="preserve">&lt;Window
     x:Class=&quot;WinUI3Example.NonMaximizableWindowWithWorkaround&quot;
     ...&gt;
 
@@ -36,8 +43,9 @@
         &lt;/TextBlock.Resources&gt;
     &lt;/TextBlock&gt;
 &lt;/Window&gt;</x:String>
-                </local:CodeSource.Code>
-            </local:CodeSource>
-        </local:ControlExample.Xaml>
-    </local:ControlExample>
+                    </local:CodeSource.Code>
+                </local:CodeSource>
+            </local:ControlExample.Xaml>
+        </local:ControlExample>
+    </StackPanel>
 </Page>

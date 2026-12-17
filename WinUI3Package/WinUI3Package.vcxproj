@@ -429,6 +429,8 @@
     <ClInclude Include="include\WASDK headers\Microsoft.UI.hpp" />
     <ClInclude Include="include\WASDK headers\Microsoft.Windows.Widgets.hpp" />
     <ClInclude Include="include\WebView2Helper.hpp" />
+    <ClInclude Include="include\WindowCloseBlankBackgroundWorkaround.hpp" />
+    <ClInclude Include="include\WindowSubclass.hpp" />
     <ClInclude Include="InputNonClientPointerSource.h" />
     <ClInclude Include="InputSourceBase.hpp" />
     <ClInclude Include="InvalidMenuItemIconTypeError.hpp" />

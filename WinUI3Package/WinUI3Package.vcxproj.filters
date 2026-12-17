@@ -427,6 +427,12 @@
     <ClInclude Include="InputSourceBase.hpp">
       <Filter>Windows\ModernWindowCaptionButtonToolTip</Filter>
     </ClInclude>
+    <ClInclude Include="include\WindowCloseBlankBackgroundWorkaround.hpp">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\WindowSubclass.hpp">
+      <Filter>include</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="WinUI3Package.def" />
