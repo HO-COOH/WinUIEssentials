@@ -9,7 +9,7 @@ namespace winrt::WinUI3Package::implementation
 {
     struct ModernStandardWindowContextMenu : 
         ModernStandardWindowContextMenuT<ModernStandardWindowContextMenu>,
-        WindowContextMenuBase<ModernStandardWindowContextMenu, 0x22001>,
+        WindowContextMenuBase<ModernStandardWindowContextMenu>,
         XamlResourceHelper<ModernStandardWindowContextMenu>
     {
         ModernStandardWindowContextMenu() = default;
@@ -23,17 +23,12 @@ namespace winrt::WinUI3Package::implementation
 
         winrt::Microsoft::UI::Xaml::Controls::MenuFlyout Menu();
 
-        static LRESULT CALLBACK subclassProc(
-            HWND hwnd,
-            UINT msg,
-            WPARAM wparam,
-            LPARAM lparam,
-            UINT_PTR uIdSubclass,
-            DWORD_PTR dwRefData
-        );
-
         constexpr static auto ResourceUri = L"ms-appx:///WinUI3Package/ModernStandardWindowContextMenu_Resource.xaml";
     private:
+        friend class WindowContextMenuBase<ModernStandardWindowContextMenu>;
+
+        void onSubclassMessage(UINT msg, WPARAM wparam, LPARAM lparam);
+
         //{x:Bind} is not supported in this class, we need to set UI in code-behind!
         void setMenuItemText();
         static std::array<wchar_t, 64> getMenuItemText(HMENU hMenu, UINT item);

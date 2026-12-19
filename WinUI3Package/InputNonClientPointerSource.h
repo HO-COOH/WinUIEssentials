@@ -9,9 +9,12 @@
 #include <tiny/optional.h>
 #pragma pop_macro("max")
 #pragma pop_macro("min")
+#include <WindowSubclass.hpp>
 
 class InputNonClientPointerSource : public InputSourceBase
 {
+	friend class InputSourceBase;
+
 	DWORD m_strippedStyle{};
 	tiny::optional<UINT32, (std::numeric_limits<UINT32>::max)()> m_pressedPointerId;
 	LRESULT m_lastHitTest{ HTNOWHERE };
@@ -19,17 +22,11 @@ class InputNonClientPointerSource : public InputSourceBase
 
 
 	[[nodiscard]] static bool isNonClientInputSink(HWND hwnd);
-	constexpr static UINT_PTR SubclassId = 103;
+	
 
 	LRESULT onSubclassMessage(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
-	static LRESULT CALLBACK nonClientInputSinkSubclassProc(
-		HWND hwnd,
-		UINT msg,
-		WPARAM wparam,
-		LPARAM lparam,
-		UINT_PTR uIdSubclass,
-		DWORD_PTR dwRefData
-	);
+	WindowSubclass<InputNonClientPointerSource, &InputNonClientPointerSource::onSubclassMessage> m_subclass{ this };
+
 	LRESULT restoreHitTest(LRESULT hitTest) const;
 	
 	using InputSourceBase::onPointerPressed;

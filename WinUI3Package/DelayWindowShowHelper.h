@@ -28,6 +28,10 @@ public:
 	DelayWindowShowHelper(HWND hwnd, winrt::Microsoft::UI::Dispatching::DispatcherQueue const& queue);
 	void RequestShow();
 	void OnWM_WindowPosChanging(WINDOWPOS& windowPos);
+	constexpr HWND Hwnd() const noexcept 
+	{ 
+		return m_hwnd; 
+	}
 
 	/*Frames XAML has to render before the window shows, for helpers constructed from now on. 0 shows right away*/
 	static int DelayFrames();

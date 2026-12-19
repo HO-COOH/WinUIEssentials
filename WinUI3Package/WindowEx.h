@@ -13,7 +13,7 @@
 #include "MinMaxSize.hpp"
 #include "DelayWindowShowHelper.h"
 #include <DpiUtils.hpp>
-
+#include <WindowSubclass.hpp>
 
 namespace winrt::WinUI3Package::implementation
 {
@@ -141,12 +141,18 @@ namespace winrt::WinUI3Package::implementation
         static winrt::Microsoft::UI::Input::NonClientRegionKind GetNonClientRegionKind(winrt::Microsoft::UI::Xaml::FrameworkElement const& element);
 
     private:
+        LRESULT subclassProc(
+            HWND hwnd,
+            UINT msg,
+            WPARAM wparam,
+            LPARAM lparam
+        );
+
         winrt::Microsoft::UI::Xaml::Window m_window;
-        HWND m_hwnd = GetHwnd(m_window);
         winrt::Microsoft::UI::Windowing::AppWindow m_appWindow = m_window.AppWindow();
         winrt::Microsoft::UI::Windowing::OverlappedPresenter m_overlappedPresenter = m_appWindow.Presenter().as<decltype(m_overlappedPresenter)>();
         winrt::Microsoft::UI::Windowing::AppWindowTitleBar m_appWindowTitleBar = m_appWindow.TitleBar();
-        DelayWindowShowHelper m_delayWindowShowHelper{ m_hwnd, DispatcherQueue() };
+        DelayWindowShowHelper m_delayWindowShowHelper{ GetHwnd(m_window), DispatcherQueue() };
 
         static winrt::Microsoft::UI::Xaml::DependencyProperty s_titleProperty;
         static winrt::Microsoft::UI::Xaml::DependencyProperty s_extendsContentIntoTitleBarProperty;
@@ -166,7 +172,6 @@ namespace winrt::WinUI3Package::implementation
         static winrt::Microsoft::UI::Xaml::DependencyProperty s_rootWindowProperty;
         static inline std::unordered_map<HWND, std::list<winrt::weak_ref<winrt::Microsoft::UI::Xaml::FrameworkElement>>> s_allWindows;
         static std::unordered_map<HWND, winrt::event_token> s_windowResizeRevokers;
-        bool m_registered{};
         bool m_transparent{};
         /*Set while we are pushing the live window size into Width/Height, so the
           property changed handlers don't resize the window right back*/
@@ -185,25 +190,7 @@ namespace winrt::WinUI3Package::implementation
         void setWin32TitlebarTheme(BOOL isLight);
 
         HBRUSH m_backgroundBlackBrush = static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH));
-
         TransparentMenuFlyoutHost m_contextMenuHost{ nullptr };
-
-
-
-        constexpr static UINT SubClassId = 101;
-
-
-        void setSubClassIfNeeded();
-
-        static LRESULT CALLBACK subclassProc(
-            HWND hwnd,
-            UINT msg,
-            WPARAM wparam,
-            LPARAM lparam,
-            UINT_PTR uIdSubclass,
-            DWORD_PTR dwRefData
-        );
-
         LRESULT onGetMinMaxInfo(WPARAM, LPARAM pMinMaxInfo);
         void clampWindowSize();
         static void updateNonClientRegions(winrt::Microsoft::UI::Input::NonClientRegionKind kind, HWND hwnd);
@@ -307,6 +294,8 @@ namespace winrt::WinUI3Package::implementation
         void attachToWindow();
         /*Everything that can put the window on screen goes through here*/
         void prepareToShow();
+
+        WindowSubclass<WindowEx, &WindowEx::subclassProc> m_hwnd{ this, m_delayWindowShowHelper.Hwnd() };
     };
 }
 

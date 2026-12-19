@@ -1,6 +1,8 @@
 #pragma once
 #include <winrt/Microsoft.UI.Xaml.h>
 #include "HwndHelper.hpp"
+#include <dwmapi.h>
+#pragma comment(lib, "dwmapi.lib")
 
 class WindowCloseBlankBackgroundWorkaround
 {
@@ -13,6 +15,7 @@ public:
 			[hwnd](auto&&...)
 			{
 				ShowWindow(hwnd, SW_HIDE);
+				DwmFlush();
 			}
 		) }
 	{

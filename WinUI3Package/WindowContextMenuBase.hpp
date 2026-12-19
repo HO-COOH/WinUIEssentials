@@ -6,12 +6,12 @@
 #include <winrt/Microsoft.UI.Xaml.Input.h>
 #include <winrt/Microsoft.UI.Windowing.h>
 #include <HwndHelper.hpp>
-#include <CommCtrl.h>
 #include <utility>
+#include <WindowSubclass.hpp>
 #include "MenuFlyoutItemPaddingWorkaroundWrapper.hpp"
 #include "WindowContextMenuUtils.h"
 
-template<typename Derived, UINT_PTR SubclassId>
+template<typename Derived>
 class WindowContextMenuBase : protected MenuFlyoutItemPaddingWorkaroundWrapper
 {
 public:
@@ -25,29 +25,17 @@ public:
         if (m_window.get() == window)
             return false;
 
-        removeSubclassIfSet();
+        m_subclass = nullptr;
         m_window = window;
         if (!window)
         {
-            m_parent = {};
             m_converter = nullptr;
             return false;
         }
 
-        m_parent = GetHwnd(window);
         m_converter = winrt::Microsoft::UI::Content::ContentCoordinateConverter::CreateForWindowId(window.AppWindow().Id());
-        m_setSubclass = SetWindowSubclass(
-            m_parent,
-            &Derived::subclassProc,
-            SubclassId,
-            reinterpret_cast<DWORD_PTR>(static_cast<Derived*>(this))
-        );
+        m_subclass = GetHwnd(window);
         return true;
-    }
-
-    ~WindowContextMenuBase()
-    {
-        removeSubclassIfSet();
     }
 protected:
     /**
@@ -59,12 +47,12 @@ protected:
         if (!prepareMenu(menu))
             return false;
 
-        ShowAtImpl(menu, nullptr, WindowContextMenuUtils::GetFlyoutShowOptions(m_parent, lparam, m_converter));
+        ShowAtImpl(menu, nullptr, WindowContextMenuUtils::GetFlyoutShowOptions(hwnd(), lparam, m_converter));
         return true;
     }
 
     /**
-     * @brief Show `menu` in place of the system menu that Alt+Space opens, 
+     * @brief Show `menu` in place of the system menu that Alt+Space opens,
      * which arrives as a `WM_SYSCOMMAND` of `SC_KEYMENU` carrying the space character in `lparam`
      * @return false when the message is not Alt+Space or there is nothing to show, so the caller can let the message through
      */
@@ -72,7 +60,7 @@ protected:
     {
         //The low four bits of wparam are used internally by the system.
         //A minimized window has no content to show the menu in, so leave that to the system menu
-        if ((wparam & 0xFFF0) != SC_KEYMENU || lparam != VK_SPACE || IsIconic(m_parent))
+        if ((wparam & 0xFFF0) != SC_KEYMENU || lparam != VK_SPACE || IsIconic(hwnd()))
             return false;
 
         auto const window = prepareMenu(menu);
@@ -80,15 +68,14 @@ protected:
             return false;
 
         removeFocus(menu);
-        ShowAtImpl(menu, nullptr, WindowContextMenuUtils::GetFlyoutShowOptions(m_parent, window.AppWindow().TitleBar()));
+        ShowAtImpl(menu, nullptr, WindowContextMenuUtils::GetFlyoutShowOptions(hwnd(), window.AppWindow().TitleBar()));
         return true;
     }
 
-    /*Call from `WM_NCDESTROY`, the window is about to take the subclass with it*/
-    void removeSubclassIfSet()
+    //The window this menu is attached to, or null when it is not attached or the window has been destroyed
+    constexpr HWND hwnd() const noexcept
     {
-        if (std::exchange(m_setSubclass, false) && m_parent)
-            RemoveWindowSubclass(m_parent, &Derived::subclassProc, SubclassId);
+        return m_subclass;
     }
 
     constexpr static bool isFromChildWindow(WPARAM wparam, HWND hwnd)
@@ -99,10 +86,39 @@ protected:
     /*Weak, or the reference the window holds to this menu closes a cycle and neither is ever freed*/
     winrt::weak_ref<winrt::Microsoft::UI::Xaml::Window> m_window{ nullptr };
     winrt::Microsoft::UI::Content::ContentCoordinateConverter m_converter{ nullptr };
-    HWND m_parent{};
-    bool m_setSubclass{};
 private:
     winrt::Microsoft::UI::Xaml::Controls::Primitives::FlyoutBase::Opened_revoker m_openedRevoker;
+
+    Derived& self() noexcept
+    {
+        return static_cast<Derived&>(*this);
+    }
+
+    LRESULT subclassProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
+    {
+        switch (msg)
+        {
+            case WM_CONTEXTMENU:
+                //if this comes from a child window poping up, ignore it
+                if (isFromChildWindow(wparam, hwnd))
+                    break;
+                [[fallthrough]];
+            case WM_NCRBUTTONDOWN:
+            case WM_NCRBUTTONUP:
+                //Without a menu there is nothing to replace the system menu with, so leave it alone
+                if (showMenu(self().Menu(), lparam))
+                    return 0;
+                break;
+            case WM_SYSCOMMAND:
+                if (showMenuOnAltSpace(self().Menu(), wparam, lparam))
+                    return 0;
+                break;
+            default:
+                self().onSubclassMessage(msg, wparam, lparam);
+                break;
+        }
+        return DefSubclassProc(hwnd, msg, wparam, lparam);
+    }
 
     /**
      * @return the window to show `menu` in, or null when there is nothing to show or nowhere to show it
@@ -144,4 +160,6 @@ private:
             m_openedRevoker.revoke();
         });
     }
+
+    WindowSubclass<WindowContextMenuBase, &WindowContextMenuBase::subclassProc> m_subclass{ this };
 };

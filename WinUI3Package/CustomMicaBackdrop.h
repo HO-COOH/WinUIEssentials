@@ -3,7 +3,6 @@
 #include "CustomMicaBackdrop.g.h"
 #include "include/EnsureDependencyProperty.hpp"
 #include "OverrideChecker.h"
-#include "BackdropWindowActiveStateWorkaroundHandler.hpp"
 #include "CustomBackdropBase.h"
 #include "CustomBackdropImplBase.hpp"
 
@@ -12,9 +11,9 @@ namespace winrt::WinUI3Package::implementation
     struct CustomMicaBackdrop : 
         CustomMicaBackdropT<CustomMicaBackdrop, CustomBackdropBase>, 
         EnsureDependencyProperty<CustomMicaBackdrop>, 
-        CustomBackdropImplBase<101>
+        CustomBackdropImplBase<CustomMicaBackdrop>
     {
-		friend class CustomBackdropImplBase<101>;
+		friend class CustomBackdropImplBase<CustomMicaBackdrop>;
 
         static void EnsureDependencyProperties();
 

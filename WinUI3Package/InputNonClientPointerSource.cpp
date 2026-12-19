@@ -24,10 +24,13 @@ constexpr static DWORD CaptionButtonStylesToRemove = WS_MINIMIZEBOX | WS_MAXIMIZ
 constexpr static LRESULT CloseButtonSubstituteHitTest = HTBORDER;
 
 InputNonClientPointerSource::InputNonClientPointerSource(winrt::WinUI3Package::implementation::ModernWindowCaptionButtonToolTip& owner, HWND sink)
-    : InputSourceBase{ owner, sink }
+    : InputSourceBase{ owner }
 {
-    if (sink && SetWindowSubclass(sink, &nonClientInputSinkSubclassProc, SubclassId, reinterpret_cast<DWORD_PTR>(this)))
+    if (sink)
+    {
+        m_subclass = sink;
         disableMinimizeAndMaximizeTooltipByStyle();
+    }
 }
 
 InputNonClientPointerSource::~InputNonClientPointerSource()
@@ -165,8 +168,6 @@ LRESULT InputNonClientPointerSource::onSubclassMessage(HWND hwnd, UINT msg, WPAR
                 break;
 
             case WM_NCDESTROY:
-                RemoveWindowSubclass(hwnd, &nonClientInputSinkSubclassProc, SubclassId);
-                m_hwnd = nullptr;
                 m_strippedStyle = 0;
                 m_lastHitTest = HTNOWHERE;
                 m_pressedPointerId.reset();
@@ -181,13 +182,6 @@ LRESULT InputNonClientPointerSource::onSubclassMessage(HWND hwnd, UINT msg, WPAR
     return DefSubclassProc(hwnd, msg, wparam, lparam);
 }
 
-LRESULT InputNonClientPointerSource::nonClientInputSinkSubclassProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam, UINT_PTR uIdSubclass, DWORD_PTR dwRefData)
-{
-    if (uIdSubclass != SubclassId)
-        return DefSubclassProc(hwnd, msg, wparam, lparam);
-
-	return reinterpret_cast<InputNonClientPointerSource*>(dwRefData)->onSubclassMessage(hwnd, msg, wparam, lparam);
-}
 
 void InputNonClientPointerSource::onPointerPressed(UINT32 pointerId)
 {
@@ -214,12 +208,12 @@ bool InputNonClientPointerSource::isPressed()
 void InputNonClientPointerSource::detach()
 {
 	m_lastHitTest = HTNOWHERE;
-    auto const oldSink = std::exchange(m_hwnd, nullptr);
+    auto const oldSink = static_cast<HWND>(m_subclass);
     auto const oldStyle = std::exchange(m_strippedStyle, 0);
     if (!oldSink || !IsWindow(oldSink))
         return;
 
-    RemoveWindowSubclass(oldSink, &nonClientInputSinkSubclassProc, SubclassId);
+    m_subclass = nullptr;
     if (oldStyle)
         SetWindowLongPtrW(oldSink, GWL_STYLE, GetWindowLongPtrW(oldSink, GWL_STYLE) | oldStyle);
 }
@@ -232,11 +226,12 @@ LRESULT InputNonClientPointerSource::restoreHitTest(LRESULT hitTest) const
 
 void InputNonClientPointerSource::disableMinimizeAndMaximizeTooltipByStyle()
 {
-    auto const style = GetWindowLongPtrW(m_hwnd, GWL_STYLE);
+    HWND const hwnd = m_subclass;
+    auto const style = GetWindowLongPtrW(hwnd, GWL_STYLE);
     if (m_strippedStyle = (style & CaptionButtonStylesToRemove)) //remove these two styles so that windows does not show the default tooltip
     {
         m_isSettingStyle = true;
-        SetWindowLongPtrW(m_hwnd, GWL_STYLE, style & ~CaptionButtonStylesToRemove);
+        SetWindowLongPtrW(hwnd, GWL_STYLE, style & ~CaptionButtonStylesToRemove);
         m_isSettingStyle = false;
     }
 }
@@ -244,7 +239,7 @@ void InputNonClientPointerSource::disableMinimizeAndMaximizeTooltipByStyle()
 LONG InputNonClientPointerSource::CaptionTop(LONG fallback) const
 {
     RECT rect{ .top = fallback };
-    if (m_hwnd)
-        GetWindowRect(m_hwnd, &rect);
+    if (HWND const hwnd = m_subclass; hwnd)
+        GetWindowRect(hwnd, &rect);
     return rect.top;
 }

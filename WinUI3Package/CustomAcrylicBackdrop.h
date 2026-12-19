@@ -4,16 +4,16 @@
 #include "include/EnsureDependencyProperty.hpp"
 #include "CustomBackdropBase.h"
 #include "OverrideChecker.h"
-#include "BackdropWindowActiveStateWorkaroundHandler.hpp"
 #include "CustomBackdropImplBase.hpp"
+
 namespace winrt::WinUI3Package::implementation
 {
     struct CustomAcrylicBackdrop :
         CustomAcrylicBackdropT<CustomAcrylicBackdrop, CustomBackdropBase>,
         EnsureDependencyProperty<CustomAcrylicBackdrop>,
-        CustomBackdropImplBase<100>
+        CustomBackdropImplBase<CustomAcrylicBackdrop>
     {
-        friend class CustomBackdropImplBase<100>;
+        friend struct CustomBackdropImplBase<CustomAcrylicBackdrop>;
 
         static void EnsureDependencyProperties();
 

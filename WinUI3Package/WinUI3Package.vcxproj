@@ -319,7 +319,6 @@
       <DependentUpon>AutoSuggestBoxHelper.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
-    <ClInclude Include="BackdropWindowActiveStateWorkaroundHandler.hpp" />
     <ClInclude Include="BlendEffectInterop.h" />
     <ClInclude Include="CalendarDatePickerHelper.h">
       <DependentUpon>CalendarDatePickerHelper.idl</DependentUpon>

@@ -14,13 +14,13 @@ namespace winrt::WinUI3Package::implementation
 		winrt::Microsoft::UI::Composition::ICompositionSupportsSystemBackdrop const& connectedTarget,
 		winrt::Microsoft::UI::Xaml::XamlRoot const& xamlRoot)
 	{
-		CustomBackdropImplBase<100>::OnTargetConnected(connectedTarget, xamlRoot);
+		CustomBackdropImplBase::OnTargetConnected(connectedTarget, xamlRoot);
 	}
 
 	void CustomAcrylicBackdrop::OnTargetDisconnected(
 		winrt::Microsoft::UI::Composition::ICompositionSupportsSystemBackdrop const& connectedTarget)
 	{
-		CustomBackdropImplBase<100>::OnTargetDisconnected(connectedTarget);
+		CustomBackdropImplBase::OnTargetDisconnected(connectedTarget);
 	}
 
 	void CustomAcrylicBackdrop::EnsureDependencyProperties()

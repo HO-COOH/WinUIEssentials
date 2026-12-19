@@ -45,11 +45,9 @@ namespace winrt::WinUI3Package::implementation
 			setMaximizableBox(hwnd, value);
 	}
 
-	LRESULT CALLBACK NonMaximizableWindowWorkaround::subclassProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam, UINT_PTR, DWORD_PTR dwRefData)
+	LRESULT NonMaximizableWindowWorkaround::subclassProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 	{
-		// The window can be subclassed before IsMaximizable is set, so only block when it is explicitly false
-		if (msg == WM_SYSCOMMAND && wparam == SC_MAXIMIZE &&
-			reinterpret_cast<NonMaximizableWindowWorkaround*>(dwRefData)->m_isMaximizable == false)
+		if (msg == WM_SYSCOMMAND && wparam == SC_MAXIMIZE && m_isMaximizable == false)
 			return 1;
 
 		return DefSubclassProc(hwnd, msg, wparam, lparam);

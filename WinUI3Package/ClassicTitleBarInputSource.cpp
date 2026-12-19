@@ -8,20 +8,14 @@
 //Class atom of the system caption button tooltip, a single window owned by csrss and shared by the whole desktop
 constexpr static ATOM SystemToolTipClassAtom = 32774;
 
-ClassicTitleBarInputSource::ClassicTitleBarInputSource(winrt::WinUI3Package::implementation::ModernWindowCaptionButtonToolTip& owner, HWND window)
-    : InputSourceBase{ owner, window }
+ClassicTitleBarInputSource::ClassicTitleBarInputSource(winrt::WinUI3Package::implementation::ModernWindowCaptionButtonToolTip& owner, HWND mainWindow): 
+    InputSourceBase{ owner },
+    m_subclass{ this, mainWindow }
 {
-    if (m_hwnd)
-        SetWindowSubclass(window, &subclassProc, SubclassId, reinterpret_cast<DWORD_PTR>(this));
 }
 
-ClassicTitleBarInputSource::~ClassicTitleBarInputSource()
-{
-    if (m_hwnd && IsWindow(m_hwnd))
-        RemoveWindowSubclass(m_hwnd, &subclassProc, SubclassId);
-}
 
-LRESULT ClassicTitleBarInputSource::onSubclassMessage(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
+LRESULT ClassicTitleBarInputSource::subclassProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 {
     try
     {
@@ -59,8 +53,7 @@ LRESULT ClassicTitleBarInputSource::onSubclassMessage(HWND hwnd, UINT msg, WPARA
                 break;
 
             case WM_NCDESTROY:
-                RemoveWindowSubclass(hwnd, &subclassProc, SubclassId);
-                m_hwnd = nullptr;
+                m_subclass = nullptr;
                 m_systemToolTipHook.reset();
                 m_captionButtonTooltip.SetHoveredButton(CaptionButton::None);
                 break;
@@ -71,14 +64,6 @@ LRESULT ClassicTitleBarInputSource::onSubclassMessage(HWND hwnd, UINT msg, WPARA
     }
 
     return DefSubclassProc(hwnd, msg, wparam, lparam);
-}
-
-LRESULT ClassicTitleBarInputSource::subclassProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam, UINT_PTR uIdSubclass, DWORD_PTR dwRefData)
-{
-    if (uIdSubclass != SubclassId)
-        return DefSubclassProc(hwnd, msg, wparam, lparam);
-
-    return reinterpret_cast<ClassicTitleBarInputSource*>(dwRefData)->onSubclassMessage(hwnd, msg, wparam, lparam);
 }
 
 void ClassicTitleBarInputSource::installSystemToolTipHook()
@@ -114,7 +99,7 @@ void ClassicTitleBarInputSource::onSystemToolTipShown(HWINEVENTHOOK, DWORD, HWND
         return;
 
     auto const window = WindowFromPoint(cursor);
-    if (!window || GetWindowThreadProcessId(window, nullptr) != GetCurrentThreadId() || !GetWindowSubclass(window, &subclassProc, SubclassId, nullptr))
+    if (!window || GetWindowThreadProcessId(window, nullptr) != GetCurrentThreadId() || !Subclass::GetOwner(window))
         return;
 
     SetWindowPos(
@@ -129,7 +114,7 @@ LONG ClassicTitleBarInputSource::CaptionTop(LONG fallback) const
 {
     //The window rect also has the invisible resize borders above the caption
     RECT rect{ .top = fallback };
-    if (m_hwnd)
-        DwmGetWindowAttribute(m_hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, &rect, sizeof(rect));
+    if (HWND const hwnd = m_subclass; hwnd)
+        DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, &rect, sizeof(rect));
     return rect.top;
 }

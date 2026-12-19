@@ -2,6 +2,7 @@
 #include <Windows.h>
 #include "InputSourceBase.hpp"
 #include <wil/resource.h>
+#include <WindowSubclass.hpp>
 
 /*
 	Caption button input of a window with the system title bar, where the InputNonClientPointerSource sink stays hidden
@@ -9,18 +10,13 @@
 */
 class ClassicTitleBarInputSource : public InputSourceBase
 {
-	wil::unique_hwineventhook m_systemToolTipHook;
+	friend class InputSourceBase;
 
-	constexpr static UINT_PTR SubclassId = 104;
-
-	LRESULT onSubclassMessage(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
-	static LRESULT CALLBACK subclassProc(
+	LRESULT subclassProc(
 		HWND hwnd,
 		UINT msg,
 		WPARAM wparam,
-		LPARAM lparam,
-		UINT_PTR uIdSubclass,
-		DWORD_PTR dwRefData
+		LPARAM lparam
 	);
 	static void CALLBACK onSystemToolTipShown(
 		HWINEVENTHOOK hook,
@@ -31,10 +27,16 @@ class ClassicTitleBarInputSource : public InputSourceBase
 		DWORD idEventThread,
 		DWORD time
 	);
+
+	wil::unique_hwineventhook m_systemToolTipHook;
+
+	constexpr static UINT_PTR SubclassId = 104;
+	using Subclass = WindowSubclass<ClassicTitleBarInputSource, &ClassicTitleBarInputSource::subclassProc, SubclassId>;
+	Subclass m_subclass;
+
 	void installSystemToolTipHook();
 public:
 	ClassicTitleBarInputSource(winrt::WinUI3Package::implementation::ModernWindowCaptionButtonToolTip& owner, HWND mainWindow);
-	~ClassicTitleBarInputSource();
 
 	//Screen y of the caption's top edge, or fallback when it is unknown
 	[[nodiscard]] LONG CaptionTop(LONG fallback) const;

@@ -729,7 +729,7 @@ namespace winrt::WinUI3Package::implementation
 	{
 		//Same for whatever win32 does with it, ShowWindow included
 		prepareToShow();
-		return reinterpret_cast<uint64_t>(m_hwnd);
+		return reinterpret_cast<uint64_t>(static_cast<HWND>(m_hwnd));
 	}
 
 	int32_t WindowEx::DelayFrames()
@@ -747,7 +747,6 @@ namespace winrt::WinUI3Package::implementation
 	{
 		if (value)
 		{
-			setSubClassIfNeeded();
 			MARGINS margin{};
 			DwmExtendFrameIntoClientArea(m_hwnd, &margin);
 		}
@@ -780,55 +779,37 @@ namespace winrt::WinUI3Package::implementation
 		);
 	}
 
-	void WindowEx::setSubClassIfNeeded()
-	{
-		if (m_registered)
-			return;
-
-
-		if (SetWindowSubclass(m_hwnd, &subclassProc, SubClassId, reinterpret_cast<DWORD_PTR>(this)))
-		{
-			m_registered = true;
-		}
-	}
-
-	LRESULT CALLBACK WindowEx::subclassProc(
+	LRESULT WindowEx::subclassProc(
 		HWND hwnd,
 		UINT msg,
 		WPARAM wparam,
-		LPARAM lparam,
-		UINT_PTR uIdSubclass,
-		DWORD_PTR dwRefData)
+		LPARAM lparam)
 	{
-		if (uIdSubclass != SubClassId)
-			return DefSubclassProc(hwnd, msg, wparam, lparam);
-
-		auto self = reinterpret_cast<WindowEx*>(dwRefData);
 		switch (msg)
 		{
 			case WM_WINDOWPOSCHANGING:
-				self->m_delayWindowShowHelper.OnWM_WindowPosChanging(*reinterpret_cast<WINDOWPOS*>(lparam));
+				m_delayWindowShowHelper.OnWM_WindowPosChanging(*reinterpret_cast<WINDOWPOS*>(lparam));
 				break;
 			case WM_ERASEBKGND:
-				if (self->clearBackground(hwnd, reinterpret_cast<HDC>(wparam)))
+				if (clearBackground(hwnd, reinterpret_cast<HDC>(wparam)))
 					return 1;
 				break;
 			case WM_CONTEXTMENU:
 			{
-				if (auto contextMenu = self->ContextMenu())
+				if (auto contextMenu = ContextMenu())
 				{
-					if (!self->m_contextMenuHost)
-						self->m_contextMenuHost = {};
-					self->m_contextMenuHost.Move({ GET_X_LPARAM(lparam), GET_Y_LPARAM(lparam) });
-					contextMenu.ShowAt(self->m_contextMenuHost);
+					if (!m_contextMenuHost)
+						m_contextMenuHost = {};
+					m_contextMenuHost.Move({ GET_X_LPARAM(lparam), GET_Y_LPARAM(lparam) });
+					contextMenu.ShowAt(m_contextMenuHost);
 					return 0;
 				}
 				break;
 			}
 			case WM_GETMINMAXINFO:
-				return self->onGetMinMaxInfo(wparam, lparam);
+				return onGetMinMaxInfo(wparam, lparam);
 			case WM_SYSCOMMAND:
-				if (wparam == SC_MAXIMIZE && !self->m_overlappedPresenter.IsMaximizable())
+				if (wparam == SC_MAXIMIZE && !m_overlappedPresenter.IsMaximizable())
 					return 1;
 				break;
 		}
@@ -970,8 +951,6 @@ namespace winrt::WinUI3Package::implementation
 		auto self = GetSelf(d);
 		auto const value = winrt::unbox_value<bool>(e.NewValue());
 		//WM_SYSCOMMAND/SC_MAXIMIZE has to be swallowed for this to actually stick
-		if (!value)
-			self->setSubClassIfNeeded();
 		self->m_overlappedPresenter.IsMaximizable(value);
 	}
 
@@ -1138,7 +1117,6 @@ namespace winrt::WinUI3Package::implementation
 		winrt::Microsoft::UI::Xaml::DependencyObject const&,
 		winrt::Microsoft::UI::Xaml::DependencyProperty const&)
 	{
-		setSubClassIfNeeded();
 		m_minMaxSize.MinWidth(safeSize(MinWidth()));
 		clampWindowSize();
 	}
@@ -1147,7 +1125,6 @@ namespace winrt::WinUI3Package::implementation
 		winrt::Microsoft::UI::Xaml::DependencyObject const&,
 		winrt::Microsoft::UI::Xaml::DependencyProperty const&)
 	{
-		setSubClassIfNeeded();
 		m_minMaxSize.MaxWidth(safeSize(MaxWidth()));
 		clampWindowSize();
 	}
@@ -1156,7 +1133,6 @@ namespace winrt::WinUI3Package::implementation
 		winrt::Microsoft::UI::Xaml::DependencyObject const&,
 		winrt::Microsoft::UI::Xaml::DependencyProperty const&)
 	{
-		setSubClassIfNeeded();
 		m_minMaxSize.MinHeight(safeSize(MinHeight()));
 		clampWindowSize();
 	}
@@ -1165,7 +1141,6 @@ namespace winrt::WinUI3Package::implementation
 		winrt::Microsoft::UI::Xaml::DependencyObject const&,
 		winrt::Microsoft::UI::Xaml::DependencyProperty const&)
 	{
-		setSubClassIfNeeded();
 		m_minMaxSize.MaxHeight(safeSize(MaxHeight()));
 		clampWindowSize();
 	}

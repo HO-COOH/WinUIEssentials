@@ -16,17 +16,10 @@ namespace winrt::WinUI3Package::implementation
         bool IsMaximizable();
         void IsMaximizable(bool value);
     private:
-        static LRESULT CALLBACK subclassProc(
-            HWND hwnd,
-            UINT msg,
-            WPARAM wparam,
-            LPARAM lparam,
-            UINT_PTR uIdSubclass,
-            DWORD_PTR dwRefData
-        );
+        LRESULT subclassProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
 
         std::optional<bool> m_isMaximizable;
-        WindowSubclass<&subclassProc> m_subclass{ this };
+        WindowSubclass<NonMaximizableWindowWorkaround, &NonMaximizableWindowWorkaround::subclassProc> m_subclass{ this };
     };
 }
 

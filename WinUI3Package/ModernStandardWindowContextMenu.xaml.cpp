@@ -36,12 +36,12 @@ namespace winrt::WinUI3Package::implementation
             return;
 
         //force refresh isMaximized
-        m_isMaximized = !IsZoomed(m_parent);
+        m_isMaximized = !IsZoomed(hwnd());
 		isMaximized(!m_isMaximized);
 
         // By default all MenuFlyoutItems are shown, so if the window is resizable (which is most likely)
         // we do not need to hide them
-        auto const windowStyle = GetWindowLongPtr(m_parent, GWL_STYLE);
+        auto const windowStyle = GetWindowLongPtr(hwnd(), GWL_STYLE);
         if (!(windowStyle & WS_THICKFRAME))
             isResizable(false);
 
@@ -53,50 +53,25 @@ namespace winrt::WinUI3Package::implementation
         return *this;
     }
 
-    LRESULT CALLBACK ModernStandardWindowContextMenu::subclassProc(
-        HWND hwnd,
-        UINT msg,
-        WPARAM wparam,
-        LPARAM lparam,
-        UINT_PTR,
-        DWORD_PTR dwRefData)
+    void ModernStandardWindowContextMenu::onSubclassMessage(UINT msg, WPARAM wparam, LPARAM lparam)
     {
-        auto self = reinterpret_cast<ModernStandardWindowContextMenu*>(dwRefData);
         switch (msg)
         {
-            case WM_CONTEXTMENU:
-                //if this comes from a child window poping up, ignore it
-                if (isFromChildWindow(wparam, hwnd))
-                    break;
-                [[fallthrough]];
-            case WM_NCRBUTTONDOWN:
-            case WM_NCRBUTTONUP:
-                if (self->showMenu(self->Menu(), lparam))
-                    return 0;
-                break;
-            case WM_SYSCOMMAND:
-                if (self->showMenuOnAltSpace(self->Menu(), wparam, lparam))
-                    return 0;
-                break;
             case WM_SIZE:
-				//handle menu state changes by detecting if the window is maximized
-				self->isMaximized(wparam == SIZE_MAXIMIZED);
+                //handle menu state changes by detecting if the window is maximized
+                isMaximized(wparam == SIZE_MAXIMIZED);
                 break;
             case WM_STYLECHANGED:
-				if (wparam == GWL_STYLE)
-					self->isResizable(reinterpret_cast<STYLESTRUCT*>(lparam)->styleNew & WS_THICKFRAME);
-				break;
-            case WM_NCDESTROY:
-                self->removeSubclassIfSet();
+                if (wparam == GWL_STYLE)
+                    isResizable(reinterpret_cast<STYLESTRUCT*>(lparam)->styleNew & WS_THICKFRAME);
                 break;
         }
-        return DefSubclassProc(hwnd, msg, wparam, lparam);
     }
 
     void ModernStandardWindowContextMenu::setMenuItemText()
     {
         //Owned by the window, and it falls back to it whenever this menu cannot be shown, so it must not be destroyed
-        auto const systemMenu = GetSystemMenu(m_parent, false);
+        auto const systemMenu = GetSystemMenu(hwnd(), false);
         auto const systemMenuItemCount = GetMenuItemCount(systemMenu);
 
         if (systemMenuItemCount >= nonResizableWindowContextMenuItemCount)
@@ -187,7 +162,7 @@ namespace winrt::WinUI3Package::implementation
         winrt::Windows::Foundation::IInspectable const&, 
         winrt::Microsoft::UI::Xaml::RoutedEventArgs const&)
     {
-		SendMessage(m_parent, WM_SYSCOMMAND, SC_RESTORE, 0);
+		SendMessage(hwnd(), WM_SYSCOMMAND, SC_RESTORE, 0);
     }
 
 
@@ -196,7 +171,7 @@ namespace winrt::WinUI3Package::implementation
 	winrt::Microsoft::UI::Xaml::RoutedEventArgs const&)
     {
 	    Hide();
-	    SendMessage(m_parent, WM_SYSCOMMAND, SC_MOVE, 0);
+	    SendMessage(hwnd(), WM_SYSCOMMAND, SC_MOVE, 0);
     }
 
     void ModernStandardWindowContextMenu::SizeItem_Click(
@@ -204,7 +179,7 @@ namespace winrt::WinUI3Package::implementation
 		winrt::Microsoft::UI::Xaml::RoutedEventArgs const&)
     {
 	    Hide();
-	    SendMessage(m_parent, WM_SYSCOMMAND, SC_SIZE, 0);
+	    SendMessage(hwnd(), WM_SYSCOMMAND, SC_SIZE, 0);
     }
 
     void ModernStandardWindowContextMenu::MinimizeItem_Click(
@@ -213,21 +188,21 @@ namespace winrt::WinUI3Package::implementation
     {
         //This is necessary to workaround https://github.com/microsoft/microsoft-ui-xaml/issues/11068
         Hide();
-		SendMessage(m_parent, WM_SYSCOMMAND, SC_MINIMIZE, 0);
+		SendMessage(hwnd(), WM_SYSCOMMAND, SC_MINIMIZE, 0);
     }
 
     void ModernStandardWindowContextMenu::MaximizeItem_Click(
         winrt::Windows::Foundation::IInspectable const&, 
         winrt::Microsoft::UI::Xaml::RoutedEventArgs const&)
     {
-		SendMessage(m_parent, WM_SYSCOMMAND, SC_MAXIMIZE, 0);
+		SendMessage(hwnd(), WM_SYSCOMMAND, SC_MAXIMIZE, 0);
     }
 
     void ModernStandardWindowContextMenu::CloseItem_Click(
         winrt::Windows::Foundation::IInspectable const&, 
         winrt::Microsoft::UI::Xaml::RoutedEventArgs const&)
     {
-		SendMessage(m_parent, WM_SYSCOMMAND, SC_CLOSE, 0);
+		SendMessage(hwnd(), WM_SYSCOMMAND, SC_CLOSE, 0);
     }
 }
 
