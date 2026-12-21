@@ -11,9 +11,10 @@
     Activated="ModalWindow_Activated"
     mc:Ignorable="d">
 
-    <StackPanel>
-        <Button ToolTipService.ToolTip="Some tooltip">This is a modal window</Button>
-        <Button ToolTipService.ToolTip="Second tooltip">This is a second</Button>
-    </StackPanel>
-
+    <Button
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center"
+        ToolTipService.ToolTip="Some tooltip">
+        This is a modal window
+    </Button>
 </essential:ModalWindow>

@@ -115,35 +115,35 @@ namespace winrt::WinUI3Package::implementation
 			L"IsMinimizable",
 			winrt::xaml_typename<bool>(),
 			winrt::xaml_typename<class_type>(),
-			winrt::Microsoft::UI::Xaml::PropertyMetadata{ winrt::box_value(true), &WindowEx::onIsMinimizableChanged }
+			winrt::Microsoft::UI::Xaml::PropertyMetadata{ winrt::box_value(DefaultIsMinimizable), &WindowEx::onIsMinimizableChanged }
 		);
 
 		s_isMaximizableProperty = winrt::Microsoft::UI::Xaml::DependencyProperty::Register(
 			L"IsMaximizable",
 			winrt::xaml_typename<bool>(),
 			winrt::xaml_typename<class_type>(),
-			winrt::Microsoft::UI::Xaml::PropertyMetadata{ winrt::box_value(true), &WindowEx::onIsMaximizableChanged }
+			winrt::Microsoft::UI::Xaml::PropertyMetadata{ winrt::box_value(DefaultIsMaximizable), &WindowEx::onIsMaximizableChanged }
 		);
 
 		s_isResizableProperty = winrt::Microsoft::UI::Xaml::DependencyProperty::Register(
 			L"IsResizable",
 			winrt::xaml_typename<bool>(),
 			winrt::xaml_typename<class_type>(),
-			winrt::Microsoft::UI::Xaml::PropertyMetadata{ winrt::box_value(true), &WindowEx::onIsResizableChanged }
+			winrt::Microsoft::UI::Xaml::PropertyMetadata{ winrt::box_value(DefaultIsResizable), &WindowEx::onIsResizableChanged }
 		);
 
 		s_isAlwaysOnTopProperty = winrt::Microsoft::UI::Xaml::DependencyProperty::Register(
 			L"IsAlwaysOnTop",
 			winrt::xaml_typename<bool>(),
 			winrt::xaml_typename<class_type>(),
-			winrt::Microsoft::UI::Xaml::PropertyMetadata{ winrt::box_value(false), &WindowEx::onIsAlwaysOnTopChanged }
+			winrt::Microsoft::UI::Xaml::PropertyMetadata{ winrt::box_value(DefaultIsAlwaysOnTop), &WindowEx::onIsAlwaysOnTopChanged }
 		);
 
 		s_isShownInSwitcherProperty = winrt::Microsoft::UI::Xaml::DependencyProperty::Register(
 			L"IsShownInSwitcher",
 			winrt::xaml_typename<bool>(),
 			winrt::xaml_typename<class_type>(),
-			winrt::Microsoft::UI::Xaml::PropertyMetadata{ winrt::box_value(true), &WindowEx::onIsShownInSwitcherChanged }
+			winrt::Microsoft::UI::Xaml::PropertyMetadata{ winrt::box_value(DefaultIsShownInSwitcher), &WindowEx::onIsShownInSwitcherChanged }
 		);
 
 		s_hasBorderProperty = winrt::Microsoft::UI::Xaml::DependencyProperty::Register(
@@ -226,6 +226,16 @@ namespace winrt::WinUI3Package::implementation
 			raisePropertyChange(L"ActualHeight");
 		});
 
+		Loaded([this](auto&&...) 
+		{
+			/*
+				By the time Loaded fires the Style has been applied. Setting Width/Height stores a
+				local value, which would outrank a Style setter, so only fill in a size nobody set.
+			*/
+			if (!std::exchange(m_sizesSeeded, true))
+				syncSizeToProperties(true);
+		});
+
 		m_constructed = true;
 	}
 
@@ -287,25 +297,26 @@ namespace winrt::WinUI3Package::implementation
 
 	void WindowEx::syncWindowStateToProperties()
 	{
-		/*
-			Seed the properties from the window we just created, so a read before the first
-			write reports reality rather than the registered default.
-		*/
-		syncSizeToProperties();
+		auto const seed = [this](auto const& property, bool value, bool defaultValue)
+		{
+			if (value == defaultValue)
+				return;
+			SetValue(property, winrt::box_value(value));
+		};
 
-		SetValue(s_isMinimizableProperty, winrt::box_value(m_overlappedPresenter.IsMinimizable()));
-		SetValue(s_isMaximizableProperty, winrt::box_value(m_overlappedPresenter.IsMaximizable()));
-		SetValue(s_isResizableProperty, winrt::box_value(m_overlappedPresenter.IsResizable()));
-		SetValue(s_isAlwaysOnTopProperty, winrt::box_value(m_overlappedPresenter.IsAlwaysOnTop()));
-		SetValue(s_isShownInSwitcherProperty, winrt::box_value(m_appWindow.IsShownInSwitchers()));
+		seed(s_isMinimizableProperty, m_overlappedPresenter.IsMinimizable(), DefaultIsMinimizable);
+		seed(s_isMaximizableProperty, m_overlappedPresenter.IsMaximizable(), DefaultIsMaximizable);
+		seed(s_isResizableProperty, m_overlappedPresenter.IsResizable(), DefaultIsResizable);
+		seed(s_isAlwaysOnTopProperty, m_overlappedPresenter.IsAlwaysOnTop(), DefaultIsAlwaysOnTop);
+		seed(s_isShownInSwitcherProperty, m_appWindow.IsShownInSwitchers(), DefaultIsShownInSwitcher);
 	}
 
-	static bool isStale(double property, int currentValue) 
-	{ 
-		return !(std::abs(property - currentValue) < 1.0); 
+	static bool isStale(double property, int currentValue)
+	{
+		return !(std::abs(property - currentValue) < 1.0);
 	}
 
-	void WindowEx::syncSizeToProperties()
+	void WindowEx::syncSizeToProperties(bool seedOnly)
 	{
 		//A minimized window reports the 160x28 of its icon, keep the size it restores to
 		if (IsIconic(m_hwnd))
@@ -316,12 +327,17 @@ namespace winrt::WinUI3Package::implementation
 			property alone then keeps a fractional value, a OneWay binding and the base value
 			of a running animation, all of which a write would replace.
 			Negated so that a NaN property, which nothing has set yet, counts as stale too.
+			When seeding for the first time, only an unset (NaN) property may be written: a value
+			that is already there came from XAML, a binding or a Style, and a local value would
+			outrank the latter.
 		*/
 		m_syncingSizeFromWindow = true;
 		auto const currentWindowSize = DpiUtils::UnscaleForDpi(windowSizeInPixels(), Dpi());
-		if (isStale(Width(), currentWindowSize.Width))
+		auto const width = Width();
+		auto const height = Height();
+		if (seedOnly ? std::isnan(width) : isStale(width, currentWindowSize.Width))
 			Width(currentWindowSize.Width);
-		if (isStale(Height(), currentWindowSize.Height))
+		if (seedOnly ? std::isnan(height) : isStale(height, currentWindowSize.Height))
 			Height(currentWindowSize.Height);
 		m_syncingSizeFromWindow = false;
 	}
@@ -389,6 +405,19 @@ namespace winrt::WinUI3Package::implementation
 	void WindowEx::Close()
 	{
 		m_window.Close();
+	}
+
+	void WindowEx::SetModal(winrt::Microsoft::UI::Xaml::Window const& parent)
+	{
+		if (!parent)
+			return;
+
+		auto const hwnd = static_cast<HWND>(m_hwnd);
+		SetWindowLongPtr(hwnd, GWLP_HWNDPARENT, reinterpret_cast<LONG_PTR>(GetHwnd(parent)));
+
+		//The delayed show applies modal once the window is visible; do it now if it already is
+		if (IsWindowVisible(hwnd))
+			m_overlappedPresenter.IsModal(true);
 	}
 
 	void WindowEx::SetTitleBar(winrt::Microsoft::UI::Xaml::UIElement const& titleBar)
@@ -1153,7 +1182,9 @@ namespace winrt::WinUI3Package::implementation
 		if (!args.DidSizeChange())
 			return;
 
-		syncSizeToProperties();
+		//Before the initial seed a resize must not create the local Width/Height that would shadow a Style setter
+		if (m_sizesSeeded)
+			syncSizeToProperties();
 		raisePropertyChange(L"RawWidth");
 		raisePropertyChange(L"RawHeight");
 		raisePropertyChange(L"Dpi");

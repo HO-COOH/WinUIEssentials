@@ -133,9 +133,6 @@
     <ClCompile Include="TenMicaWindowSubProc.cpp">
       <Filter>Backdrop\TenMica</Filter>
     </ClCompile>
-    <ClCompile Include="ModalWindowBase.cpp">
-      <Filter>Windows</Filter>
-    </ClCompile>
     <ClCompile Include="PlacementVisualBase.cpp">
       <Filter>Controls\AcrylicVisual</Filter>
     </ClCompile>
@@ -423,9 +420,6 @@
     </ClInclude>
     <ClInclude Include="InputSourceBase.hpp">
       <Filter>Windows\ModernWindowCaptionButtonToolTip</Filter>
-    </ClInclude>
-    <ClInclude Include="include\WindowCloseBlankBackgroundWorkaround.hpp">
-      <Filter>include</Filter>
     </ClInclude>
     <ClInclude Include="include\WindowSubclass.hpp">
       <Filter>include</Filter>

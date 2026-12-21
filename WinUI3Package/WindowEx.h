@@ -42,6 +42,8 @@ namespace winrt::WinUI3Package::implementation
 
         void Activate();
         void Close();
+        /*Makes the window modal to parent: sets parent as the owner, the modal state is applied once the window is shown*/
+        void SetModal(winrt::Microsoft::UI::Xaml::Window const& parent);
         void SetTitleBar(winrt::Microsoft::UI::Xaml::UIElement const& titleBar);
 
         winrt::event_token Activated(winrt::Windows::Foundation::TypedEventHandler<
@@ -154,6 +156,13 @@ namespace winrt::WinUI3Package::implementation
         winrt::Microsoft::UI::Windowing::AppWindowTitleBar m_appWindowTitleBar = m_appWindow.TitleBar();
         DelayWindowShowHelper m_delayWindowShowHelper{ GetHwnd(m_window), DispatcherQueue() };
 
+        /*Defaults shared by the DP registration and the constructor seed; they match a fresh OverlappedPresenter*/
+        constexpr static auto DefaultIsMinimizable = true;
+        constexpr static auto DefaultIsMaximizable = true;
+        constexpr static auto DefaultIsResizable = true;
+        constexpr static auto DefaultIsAlwaysOnTop = false;
+        constexpr static auto DefaultIsShownInSwitcher = true;
+
         static winrt::Microsoft::UI::Xaml::DependencyProperty s_titleProperty;
         static winrt::Microsoft::UI::Xaml::DependencyProperty s_extendsContentIntoTitleBarProperty;
         static winrt::Microsoft::UI::Xaml::DependencyProperty s_systemBackdropProperty;
@@ -179,6 +188,8 @@ namespace winrt::WinUI3Package::implementation
         bool m_attachedToWindow{};
         /*Nothing may hand out a reference to us before the constructor returned*/
         bool m_constructed{};
+        /*The initial Width/Height seed waits for the style to be applied, so it cannot shadow a Style setter*/
+        bool m_sizesSeeded{};
 
         MinMaxSize m_minMaxSize;
 
@@ -287,7 +298,7 @@ namespace winrt::WinUI3Package::implementation
         winrt::Windows::Foundation::Size layoutSize(winrt::Windows::Foundation::Size const& availableSize);
         void addFrameworkPropertyCallbacks();
         void syncWindowStateToProperties();
-        void syncSizeToProperties();
+        void syncSizeToProperties(bool seedOnly = false);
         void revokeAppWindowChanged() noexcept;
 
         /*Makes the window show us, once we are allowed to hand out a reference to ourselves*/

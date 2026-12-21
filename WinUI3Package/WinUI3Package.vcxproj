@@ -428,7 +428,6 @@
     <ClInclude Include="include\WASDK headers\Microsoft.UI.hpp" />
     <ClInclude Include="include\WASDK headers\Microsoft.Windows.Widgets.hpp" />
     <ClInclude Include="include\WebView2Helper.hpp" />
-    <ClInclude Include="include\WindowCloseBlankBackgroundWorkaround.hpp" />
     <ClInclude Include="include\WindowSubclass.hpp" />
     <ClInclude Include="InputNonClientPointerSource.h" />
     <ClInclude Include="InputSourceBase.hpp" />
@@ -749,7 +748,6 @@
       <DependentUpon>ModalWindow.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClCompile>
-    <ClCompile Include="ModalWindowBase.cpp" />
     <ClCompile Include="ModernDialogBox.xaml.cpp">
       <DependentUpon>ModernDialogBox.xaml</DependentUpon>
       <SubType>Code</SubType>

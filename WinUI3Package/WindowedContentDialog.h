@@ -2,6 +2,7 @@
 
 #include "WindowedContentDialog.g.h"
 #include "UnderlayElement.h"
+#include "WindowEx.h"
 
 namespace winrt::WinUI3Package::implementation
 {
@@ -20,9 +21,10 @@ namespace winrt::WinUI3Package::implementation
             winrt::WinUI3Package::UnderlayMode underlay
         );
     private:
-        winrt::Microsoft::UI::Xaml::Window m_window;
-        winrt::WinUI3Package::ModernStandardWindowContextMenu m_modernMenu{ m_window };
-		winrt::WinUI3Package::NonMaximizableWindowWorkaround m_nonResizableWorkaround{ m_window, false };
+        winrt::com_ptr<WindowEx> m_window = winrt::make_self<WindowEx>();
+        HWND const m_selfHwnd = GetHwnd(m_window->Window());
+        winrt::WinUI3Package::ModernStandardWindowContextMenu m_modernMenu{ m_window->Window()};
+		winrt::WinUI3Package::NonMaximizableWindowWorkaround m_nonResizableWorkaround{ m_window->Window(), false};
         winrt::Microsoft::UI::Xaml::Controls::Grid m_placeholder;
         winrt::Microsoft::UI::Xaml::Controls::ContentDialog m_dialog{ nullptr };
         winrt::Microsoft::UI::Xaml::FrameworkElement::ActualThemeChanged_revoker m_themeChangedRevoker;

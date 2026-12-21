@@ -47,28 +47,35 @@ namespace winrt::WinUI3Package::implementation
             co_await waitForPlaceholderLoaded();
 
         m_dialog.Style(winrt::Microsoft::UI::Xaml::Application::Current().Resources().Lookup(winrt::box_value(L"WindowedContentDialogStyle")).as<winrt::Microsoft::UI::Xaml::Style>());
-        m_placeholder.Children().ReplaceAll({ winrt::WinUI3Package::WindowCaptionButtonThemeWorkaround{m_window}, m_dialog});
+        m_placeholder.Children().ReplaceAll({ winrt::WinUI3Package::WindowCaptionButtonThemeWorkaround{m_window->Window()}, m_dialog});
         m_dialog.XamlRoot(m_placeholder.XamlRoot());
         m_dialog.UpdateLayout(); //necessary for correct window size calculation
         
 
-        auto appWindow = m_window.AppWindow();
+        /*
+            Read the HWND and AppWindow directly instead of through WindowEx.AppWindow()/Hwnd():
+            both call prepareToShow(), which shows the window as soon as the render delay is up.
+            The window has to stay hidden until its owner is set, otherwise it is shown as an
+            ordinary unowned window.
+        */
+        auto const appWindow = GetAppWindow(m_selfHwnd);
         appWindow.ResizeClient(getDesiredWindowSize());
 		auto presenter = appWindow.Presenter().as<winrt::Microsoft::UI::Windowing::OverlappedPresenter>();
 		presenter.IsResizable(false);
-        
+
 		if (parentWindow)
 		{
+			m_window->SetModal(parentWindow);
 			centerWindowInParent(appWindow, parentWindow);
-			presenter.IsModal(true);
-			m_window.Closed([parentWindow](auto&&...) { parentWindow.Activate(); });
+
+			m_window->Closed([parentWindow](auto&&...) { parentWindow.Activate(); });
 			syncThemeToParent(parentWindow);
 
 			if (presenter.State() == Microsoft::UI::Windowing::OverlappedPresenterState::Minimized)
 			{
 				presenter.Restore();
 
-				SwitchToThisWindow(GetHwnd(m_window), TRUE);
+				SwitchToThisWindow(m_selfHwnd, TRUE);
 			}
 		}
 
@@ -81,7 +88,7 @@ namespace winrt::WinUI3Package::implementation
             args.Cancel(true);
             strongThis->m_dialog.Hide();
         });
-        appWindow.Show();
+        m_window->Activate();
 
         winrt::Microsoft::UI::Xaml::Controls::ContentDialogResult result = winrt::Microsoft::UI::Xaml::Controls::ContentDialogResult::None;
         try
@@ -94,7 +101,7 @@ namespace winrt::WinUI3Package::implementation
         }
 
         m_isClosingByCode = true;
-        m_window.Close();
+        m_window->Close();
         m_isClosingByCode = false;
 
         co_return result;
@@ -214,16 +221,14 @@ namespace winrt::WinUI3Package::implementation
             return true;
         }();
 
-        m_window.Content(m_placeholder);
-        m_window.ExtendsContentIntoTitleBar(true);
-		m_nonResizableWorkaround.Window(m_window);
+        m_window->Content(m_placeholder);
+        m_window->ExtendsContentIntoTitleBar(true);
+		m_nonResizableWorkaround.Window(m_window->Window());
     }
 
     void WindowedContentDialog::centerWindowInParent(winrt::Microsoft::UI::Windowing::AppWindow const& appWindow, winrt::Microsoft::UI::Xaml::Window const& parentWindow)
     {
         auto const parentHwnd = GetHwnd(parentWindow);
-		auto const selfHwnd = GetHwnd(m_window);
-        SetWindowLongPtr(selfHwnd, GWLP_HWNDPARENT, reinterpret_cast<LONG_PTR>(parentHwnd));
         RECT parentRect;
         GetWindowRect(parentHwnd, &parentRect);
 
@@ -246,7 +251,7 @@ namespace winrt::WinUI3Package::implementation
         auto token = m_placeholder.Loaded([hEvent = loadedEvent.get()](auto&&...) { SetEvent(hEvent); });
         co_await winrt::resume_on_signal(loadedEvent.get());
         m_placeholder.Loaded(token);
-        co_await wil::resume_foreground(m_window.DispatcherQueue());
+        co_await wil::resume_foreground(m_window->DispatcherQueue());
     }
 
     void WindowedContentDialog::syncThemeToParent(winrt::Microsoft::UI::Xaml::Window const& parent)

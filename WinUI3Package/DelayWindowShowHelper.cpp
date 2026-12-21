@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "DelayWindowShowHelper.h"
+#include <HwndHelper.hpp>
 
 void DelayWindowShowHelper::onRendered(winrt::Windows::Foundation::IInspectable const& sender, winrt::Microsoft::UI::Xaml::Media::RenderedEventArgs const& arg)
 {
@@ -35,6 +36,13 @@ void DelayWindowShowHelper::showWindow()
 
 	ShowWindow(m_hwnd, SW_SHOW);
 	SetForegroundWindow(m_hwnd);
+
+	/*
+		An owned window is modal (see WindowEx::SetModal). Setting IsModal while the window is
+		still hidden has no effect, so it is applied here, once the window is visible.
+	*/
+	if (GetWindow(m_hwnd, GW_OWNER))
+		GetAppWindow(m_hwnd).Presenter().as<winrt::Microsoft::UI::Windowing::OverlappedPresenter>().IsModal(true);
 }
 
 DelayWindowShowHelper::DelayWindowShowHelper(HWND hwnd, winrt::Microsoft::UI::Dispatching::DispatcherQueue const& queue) : 
