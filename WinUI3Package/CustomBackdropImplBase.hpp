@@ -6,7 +6,7 @@
 template<typename Derived>
 struct CustomBackdropImplBase
 {
-	LRESULT CALLBACK windowActiveStateWorkaroundHandler(
+	LRESULT windowActiveStateWorkaroundHandler(
 		HWND hWnd,
 		UINT uMsg,
 		WPARAM wParam,

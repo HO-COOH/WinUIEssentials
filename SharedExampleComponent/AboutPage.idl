@@ -16,15 +16,7 @@ namespace PackageRoot
 #if defined Build_WinUIExample
         XamlOptionalSettings XamlOptionalSettings{ get; };
 #endif
-
-        static String FormatVersion(
-            UInt32 major,
-            UInt32 minor,
-            UInt32 patch,
-            UInt32 majorMinor,
-            String channel
-        );
-
+        static String Architecture{ get; };
         Int32 Stars{ get; };
         Int32 Forks{ get; };
         Int32 Issues{ get; };

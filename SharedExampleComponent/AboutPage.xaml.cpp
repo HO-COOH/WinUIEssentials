@@ -16,6 +16,7 @@
 #include "GithubRequest.h"
 #include <winrt/Windows.Data.Json.h>
 #include "NugetPackageInfo.h"
+#include "ContributorItem.h"
 #include <winrt/Windows.Foundation.Metadata.h>
 #if defined GetObjectW
 #undef GetObjectW
@@ -62,23 +63,6 @@ namespace winrt::PackageRoot::implementation
 #endif
 	}
 
-	winrt::hstring AboutPage::FormatVersion(
-		uint32_t major, 
-		uint32_t minor, 
-		uint32_t patch,
-		uint32_t majorMinor,
-		winrt::hstring const& channel)
-	{
-		return winrt::hstring{ std::format(
-			L"{}.{}.{}.{}-{}",
-			major,
-			minor,
-			patch,
-			majorMinor,
-			channel
-		) };
-	}
-
 	int AboutPage::Stars()
 	{
 		return m_repoInfo? m_repoInfo->Stars : 0;
@@ -102,6 +86,23 @@ namespace winrt::PackageRoot::implementation
 	winrt::hstring AboutPage::CommitMessage()
 	{
 		return m_commitMessage;
+	}
+
+	winrt::hstring AboutPage::Architecture()
+	{
+#if defined(_M_ARM64EC)
+		return L"ARM64EC";
+#elif defined(_M_X64) // or _M_AMD64
+		return L"x64";
+#elif defined(_M_ARM64)
+		return L"ARM64";
+#elif defined(_M_IX86)
+		return L"x86";
+#elif defined(_M_ARM)
+		return L"ARM";
+#else
+		return L"Unknown";
+#endif
 	}
 
 	void AboutPage::SettingsCard_Click(

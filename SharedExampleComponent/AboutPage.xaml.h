@@ -11,19 +11,13 @@ namespace winrt::PackageRoot::implementation
     {
         static winrt::hstring WASDKReleaseVersion();
         static winrt::hstring WASDKRuntimeVersion();
-        static winrt::hstring FormatVersion(
-            uint32_t major,
-            uint32_t minor,
-            uint32_t patch,
-            uint32_t majorMinor,
-            winrt::hstring const& channel
-        );
 
         int Stars();
         int Forks();
         int Issues();
         winrt::hstring UpdatedAt();
         winrt::hstring CommitMessage();
+        static winrt::hstring Architecture();
 
         void SettingsCard_Click(
             winrt::Windows::Foundation::IInspectable const& sender, 

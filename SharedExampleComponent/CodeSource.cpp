@@ -13,6 +13,12 @@ static auto vFormat(String&& code, Args&&... args)
 
 namespace winrt::PackageRoot::implementation
 {
+    CodeSource::CodeSource(winrt::PackageRoot::Language language, winrt::hstring const& code) : 
+        m_codeLanguage{language},
+        m_code{code}
+    {
+    }
+
     CodeSource::~CodeSource()
     {
         for (auto const& substitution : m_substitutions->m_data)

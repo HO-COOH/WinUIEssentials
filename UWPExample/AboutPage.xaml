@@ -19,8 +19,12 @@
             </essential:SettingsExpander.HeaderIcon>
 
             <essential:SettingsExpander.Items>
-                <essential:SettingsCard Header="WinUI 2 runtime version">
-                    <TextBlock Text="{x:Bind local:AboutPage.WASDKRuntimeVersion}" />
+                <essential:SettingsCard Content="{x:Bind local:AboutPage.WASDKRuntimeVersion}" Header="WinUI 2 runtime version" />
+
+                <essential:SettingsCard Content="{x:Bind local:AboutPage.Architecture}" Header="Architecture">
+                    <essential:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE950;" />
+                    </essential:SettingsCard.HeaderIcon>
                 </essential:SettingsCard>
 
                 <essential:SettingsCard

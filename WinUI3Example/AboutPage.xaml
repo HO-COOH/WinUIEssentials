@@ -27,16 +27,18 @@
             </essential:SettingsExpander.HeaderIcon>
 
             <essential:SettingsExpander.Items>
-                <essential:SettingsCard Header="WindowsAppSDK build version">
-                    <TextBlock Text="{x:Bind local:AboutPage.WASDKReleaseVersion}" />
-                </essential:SettingsCard>
+                <essential:SettingsCard Content="{x:Bind local:AboutPage.WASDKReleaseVersion}" Header="WindowsAppSDK build version" />
 
-                <essential:SettingsCard Header="WindowsAppSDK runtime version">
-                    <TextBlock Text="{x:Bind local:AboutPage.WASDKRuntimeVersion}" />
-                </essential:SettingsCard>
+                <essential:SettingsCard Content="{x:Bind local:AboutPage.WASDKRuntimeVersion}" Header="WindowsAppSDK runtime version" />
 
                 <essential:SettingsCard Header="WinUIEssential Build SDK version">
-                    <TextBlock Text="{x:Bind local:AboutPage.FormatVersion(essential:VersionInfo.WASDKReleaseMajor, essential:VersionInfo.WASDKReleaseMinor, essential:VersionInfo.WASDKReleasePatch, essential:VersionInfo.WASDKReleaseMajorMinor, essential:VersionInfo.WASDKReleaseChannel)}" />
+                    <TextBlock xml:space="preserve"><Run Text="{x:Bind essential:VersionInfo.WASDKReleaseMajor}" />.<Run Text="{x:Bind essential:VersionInfo.WASDKReleaseMinor}" />.<Run Text="{x:Bind essential:VersionInfo.WASDKReleasePatch}" />.<Run Text="{x:Bind essential:VersionInfo.WASDKReleaseMajorMinor}" />-<Run Text="{x:Bind essential:VersionInfo.WASDKReleaseChannel}" /></TextBlock>
+                </essential:SettingsCard>
+
+                <essential:SettingsCard Content="{x:Bind local:AboutPage.Architecture}" Header="Architecture">
+                    <essential:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE950;" />
+                    </essential:SettingsCard.HeaderIcon>
                 </essential:SettingsCard>
 
                 <essential:SettingsCard

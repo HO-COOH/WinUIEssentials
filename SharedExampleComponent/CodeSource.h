@@ -21,6 +21,9 @@ namespace winrt::PackageRoot::implementation
 
     struct CodeSource : CodeSourceT<CodeSource>, MvvmHelper::PropertyChangeHelper<CodeSource>
     {
+        CodeSource() = default;
+        CodeSource(winrt::PackageRoot::Language language, winrt::hstring const& code);
+
         ~CodeSource();
 
         winrt::hstring Code();
