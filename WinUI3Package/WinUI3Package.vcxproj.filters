@@ -713,6 +713,9 @@
     <Midl Include="AnnotatedScrollBarHelper.idl">
       <Filter>Controls\Helpers\AnnotatedScrollBar</Filter>
     </Midl>
+    <Midl Include="DelayWindowCloseWorkaround.idl">
+      <Filter>Windows</Filter>
+    </Midl>
   </ItemGroup>
   <ItemGroup>
     <Page Include="SettingsCard_Resource.xaml">

@@ -1,0 +1,11 @@
+namespace WinUI3Package
+{
+    [default_interface]
+    runtimeclass DelayWindowCloseWorkaround 
+    {
+        DelayWindowCloseWorkaround();
+        DelayWindowCloseWorkaround(Microsoft.UI.Xaml.Window window);
+
+        Microsoft.UI.Xaml.Window Window;
+    }
+}

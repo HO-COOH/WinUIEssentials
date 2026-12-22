@@ -25,18 +25,29 @@ namespace winrt::WinUI3Example::implementation
 	}
 
 	void MainWindow::NavigationView_SelectionChanged(
-		winrt::Microsoft::UI::Xaml::Controls::NavigationView const& sender,
+		winrt::Microsoft::UI::Xaml::Controls::NavigationView const&,
 		winrt::Microsoft::UI::Xaml::Controls::NavigationViewSelectionChangedEventArgs const& args)
 	{
+		auto const frame = ContentFrame();
 		if (args.IsSettingsSelected())
 		{
-			ContentFrame().Navigate(winrt::xaml_typename<WinUI3Example::AboutPage>());
-			ComponentsList().ItemsSource(nullptr);
+			if (frame.CurrentSourcePageType().Name != winrt::name_of<WinUI3Example::AboutPage>())
+			{
+				frame.Navigate(winrt::xaml_typename<WinUI3Example::AboutPage>());
+				ComponentsList().ItemsSource(nullptr);
+			}
 			return;
 		}
 
-		if (auto tag = args.SelectedItemContainer().Tag())
-			ContentFrame().Navigate(winrt::unbox_value<winrt::Windows::UI::Xaml::Interop::TypeName>(tag));
+		if (auto const container = args.SelectedItemContainer())
+		{
+			if (auto const tag = container.Tag())
+			{
+				auto const type = winrt::unbox_value<winrt::Windows::UI::Xaml::Interop::TypeName>(tag);
+				if (frame.CurrentSourcePageType().Name != type.Name)
+					frame.Navigate(type);
+			}
+		}
 	}
 
 	void winrt::WinUI3Example::implementation::MainWindow::ExitItem_Click(
@@ -66,6 +77,8 @@ namespace winrt::WinUI3Example::implementation
 		auto items = itemsRepeater.ItemsSource().as<winrt::Windows::Foundation::Collections::IVector<winrt::Windows::Foundation::IInspectable>>();
 		auto settingsButton = items.GetAt(1).as<winrt::Microsoft::UI::Xaml::Controls::NavigationViewItem>();
 		settingsButton.Content(winrt::box_value(L"About"));
+		if (ContentFrame().CurrentSourcePageType().Name == winrt::name_of<WinUI3Example::AboutPage>())
+			NavView().SelectedItem(settingsButton);
 	}
 
 

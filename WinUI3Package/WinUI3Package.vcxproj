@@ -372,6 +372,10 @@
       <DependentUpon>DefaultTableHeaderContextMenu.xaml</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
+    <ClInclude Include="DelayWindowCloseWorkaround.h">
+      <DependentUpon>DelayWindowCloseWorkaround.idl</DependentUpon>
+      <SubType>Code</SubType>
+    </ClInclude>
     <ClInclude Include="DelayWindowShowHelper.h" />
     <ClInclude Include="EffectInterop.hpp" />
     <ClInclude Include="EffectPropertyHelper.h" />
@@ -702,6 +706,10 @@
       <DependentUpon>DatePickerHelper.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClCompile>
+    <ClCompile Include="DelayWindowCloseWorkaround.cpp">
+      <DependentUpon>DelayWindowCloseWorkaround.idl</DependentUpon>
+      <SubType>Code</SubType>
+    </ClCompile>
     <ClCompile Include="DelayWindowShowHelper.cpp" />
     <ClCompile Include="EffectPropertyHelper.cpp" />
     <ClCompile Include="EnsureSystemDispatcherQueueController.cpp" />
@@ -965,6 +973,9 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </Midl>
     <Midl Include="DatePickerHelper.idl">
+      <SubType>Designer</SubType>
+    </Midl>
+    <Midl Include="DelayWindowCloseWorkaround.idl">
       <SubType>Designer</SubType>
     </Midl>
     <Midl Include="FlyoutHelper.idl">

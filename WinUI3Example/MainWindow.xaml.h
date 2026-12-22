@@ -49,6 +49,15 @@ namespace winrt::WinUI3Example::implementation
 #endif
         }
 
+        constexpr static auto WindowTitleShort()
+        {
+#if (defined DEBUG) || (defined _DEBUG)
+            return L"WinUI3Example(Dev)";
+#else
+            return L"WinUI3Example";
+#endif
+        }
+
         // Stored animations for reversible playback
         ButtonAnimations m_sourceButtonAnimations;
         bool m_isExpanded = false;
