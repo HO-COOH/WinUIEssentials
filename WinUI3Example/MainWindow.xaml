@@ -1022,6 +1022,7 @@
                         <NavigationViewItem Content="WindowEx" Tag="{essential:TypeName Type=local:WindowExPage}" />
                         <NavigationViewItem Content="WindowedContentDialog" Tag="{essential:TypeName Type=local:WindowedContentDialogPage}" />
                         <NavigationViewItem Content="ModernWindowCaptionButtonToolTip" Tag="{essential:TypeName Type=local:ModernWindowCaptionButtonToolTipPage}" />
+                        <NavigationViewItem Content="DelayWindowCloseWorkaround" Tag="{essential:TypeName Type=local:DelayWindowCloseWorkaroundPage}" />
                     </NavigationViewItem.MenuItems>
                 </NavigationViewItem>
 

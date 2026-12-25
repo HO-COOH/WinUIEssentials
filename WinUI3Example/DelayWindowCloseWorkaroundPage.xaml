@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="WinUI3Example.DelayWindowCloseWorkaroundPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:WinUI3Example"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <StackPanel Style="{StaticResource ControlExamplesStackPanelStyle}">
+        <local:ControlExample HeaderText="Window close comparison with ExtendedContentIntoTitleBar=True">
+            <Button Click="Button_Click">Create both windows</Button>
+            <local:ControlExample.Xaml>
+                <local:CodeSource>
+                    <local:CodeSource.Code>
+                        <x:String xml:space="preserve">&lt;Window
+    x:Class=&quot;WinUI3Example.WindowCloseWithWorkaround&quot;
+    xmlns=&quot;http://schemas.microsoft.com/winfx/2006/xaml/presentation&quot;
+    xmlns:x=&quot;http://schemas.microsoft.com/winfx/2006/xaml&quot;
+    xmlns:d=&quot;http://schemas.microsoft.com/expression/blend/2008&quot;
+    xmlns:essential=&quot;using:WinUI3Package&quot;
+    xmlns:local=&quot;using:WinUI3Example&quot;
+    xmlns:mc=&quot;http://schemas.openxmlformats.org/markup-compatibility/2006&quot;
+    Title=&quot;WindowCloseWithWorkaround&quot;
+    mc:Ignorable=&quot;d&quot;&gt;
+
+    &lt;Grid x:Name=&quot;RootGrid&quot;&gt;
+        &lt;Grid.Resources&gt;
+            &lt;essential:DelayWindowCloseWorkaround x:Name=&quot;DelayClose&quot; Window=&quot;{x:Bind}&quot; /&gt;
+        &lt;/Grid.Resources&gt;
+        ...
+    &lt;/Grid&gt;
+&lt;/Window&gt;</x:String>
+                    </local:CodeSource.Code>
+                </local:CodeSource>
+            </local:ControlExample.Xaml>
+        </local:ControlExample>
+
+        <local:ControlExample HeaderText="Window close comparison without ExtendedContentIntoTitleBar">
+            <Button Click="Button_Click_1">Create both windows</Button>
+        </local:ControlExample>
+    </StackPanel>
+</Page>

@@ -442,6 +442,10 @@
       <DependentUpon>DefaultWindowCaptionButtonWorkaround.xaml</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
+    <ClInclude Include="DelayWindowCloseWorkaroundPage.xaml.h">
+      <DependentUpon>DelayWindowCloseWorkaroundPage.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </ClInclude>
     <ClInclude Include="DemoTableData.h">
       <DependentUpon>DemoTableData.idl</DependentUpon>
       <SubType>Code</SubType>
@@ -839,6 +843,14 @@
       <DependentUpon>WindowBackgroundHelper.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
+    <ClInclude Include="WindowCloseWithoutWorkaround.xaml.h">
+      <DependentUpon>WindowCloseWithoutWorkaround.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </ClInclude>
+    <ClInclude Include="WindowCloseWithWorkaround.xaml.h">
+      <DependentUpon>WindowCloseWithWorkaround.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </ClInclude>
     <ClInclude Include="WindowedContentDialogPage.xaml.h">
       <DependentUpon>WindowedContentDialogPage.xaml</DependentUpon>
       <SubType>Code</SubType>
@@ -943,6 +955,9 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="DefaultWindowCaptionButtonWorkaround.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="DelayWindowCloseWorkaroundPage.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Include="DependentValuePage.xaml">
@@ -1197,6 +1212,12 @@
     <Page Include="Win32TitleBar.xaml">
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="WindowCloseWithoutWorkaround.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="WindowCloseWithWorkaround.xaml">
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="WindowedContentDialogPage.xaml">
       <SubType>Designer</SubType>
     </Page>
@@ -1316,6 +1337,10 @@
     </ClCompile>
     <ClCompile Include="DefaultWindowCaptionButtonWorkaround.xaml.cpp">
       <DependentUpon>DefaultWindowCaptionButtonWorkaround.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </ClCompile>
+    <ClCompile Include="DelayWindowCloseWorkaroundPage.xaml.cpp">
+      <DependentUpon>DelayWindowCloseWorkaroundPage.xaml</DependentUpon>
       <SubType>Code</SubType>
     </ClCompile>
     <ClCompile Include="DemoTableData.cpp">
@@ -1713,6 +1738,14 @@
       <DependentUpon>WindowBackgroundHelper.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClCompile>
+    <ClCompile Include="WindowCloseWithoutWorkaround.xaml.cpp">
+      <DependentUpon>WindowCloseWithoutWorkaround.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </ClCompile>
+    <ClCompile Include="WindowCloseWithWorkaround.xaml.cpp">
+      <DependentUpon>WindowCloseWithWorkaround.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </ClCompile>
     <ClCompile Include="WindowedContentDialogPage.xaml.cpp">
       <DependentUpon>WindowedContentDialogPage.xaml</DependentUpon>
       <SubType>Code</SubType>
@@ -1839,6 +1872,10 @@
     </Midl>
     <Midl Include="DefaultWindowCaptionButtonWorkaround.idl">
       <DependentUpon>DefaultWindowCaptionButtonWorkaround.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Midl>
+    <Midl Include="DelayWindowCloseWorkaroundPage.idl">
+      <DependentUpon>DelayWindowCloseWorkaroundPage.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Midl>
     <Midl Include="DemoTableData.idl">
@@ -2211,6 +2248,14 @@
     </Midl>
     <Midl Include="WindowBackgroundHelper.idl">
       <SubType>Designer</SubType>
+    </Midl>
+    <Midl Include="WindowCloseWithoutWorkaround.idl">
+      <DependentUpon>WindowCloseWithoutWorkaround.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Midl>
+    <Midl Include="WindowCloseWithWorkaround.idl">
+      <DependentUpon>WindowCloseWithWorkaround.xaml</DependentUpon>
+      <SubType>Code</SubType>
     </Midl>
     <Midl Include="WindowedContentDialogPage.idl">
       <DependentUpon>WindowedContentDialogPage.xaml</DependentUpon>

@@ -1,0 +1,7 @@
+namespace WinUI3Example
+{
+    [default_interface]
+    runtimeclass WindowCloseWithWorkaround : Microsoft.UI.Xaml.Window
+    {
+    }
+}

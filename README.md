@@ -152,6 +152,7 @@ You can reference Github Action for detailed build steps.
 |TeachingTipHelper | :x: | :white_check_mark: | WinRT component
 |ColorPickerHelper | :x: | :white_check_mark: | WinRT component
 |AnnotatedScrollBarHelper | :x: | :white_check_mark: | WinRT component
+|DelayWindowCloseWorkaround | :x: | :white_check_mark: | WinRT component
 
 *means additional settings required, see the sections for info
 
@@ -1561,3 +1562,17 @@ It only applies the string template when `AnnotatedScrollBarLabel.Content` is a 
     essential:AnnotatedScrollBarHelper.LabelWorkaround="True"
     DetailLabelRequested="annotatedScrollBar_DetailLabelRequested" />
 ```
+
+## DelayWindowCloseWorkaround
+The defualt winui3 window shows a solid black background for a flash of second when clicking `X` when closing the window. 
+This is a helper class to solve the issue, so you get a smooth window close animation. 
+
+A comparison:
+
+| |Before|After|
+|-|------|-----|
+|-|![](assets/window-close-broken.gif)|![](assets/window-close-fixed.gif)
+
+Frame by frame slow-mo (you can clearly see a black frame showing):
+
+![](assets/window-close-frame.png)

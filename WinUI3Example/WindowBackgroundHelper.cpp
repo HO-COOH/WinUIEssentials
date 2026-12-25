@@ -51,13 +51,29 @@ namespace winrt::WinUI3Example::implementation
 				winrt::WinUI3Package::TenMicaBackdrop tenMica;
 				tenMica.BindThemeTo(*this);
 				window.SystemBackdrop(winrt::WinUI3Package::MicaBackdropWithFallback{ tenMica /*winrt::Microsoft::UI::Xaml::Media::DesktopAcrylicBackdrop{}*/ });
+				if (m_enableWhenInactive)
+					tenMica.EnableWhenInactive(true);
 				break;
 			}
 			case SystemBackdropType::Mica:
-				window.SystemBackdrop(winrt::Microsoft::UI::Xaml::Media::MicaBackdrop{});
+				if (m_enableWhenInactive)
+				{
+					winrt::WinUI3Package::CustomMicaBackdrop mica;
+					mica.EnableWhenInactive(true);
+					window.SystemBackdrop(mica);
+				}
+				else
+					window.SystemBackdrop(winrt::Microsoft::UI::Xaml::Media::MicaBackdrop{});
 				break;
 			case SystemBackdropType::Acrylic:
-				window.SystemBackdrop(winrt::Microsoft::UI::Xaml::Media::DesktopAcrylicBackdrop{});
+				if (m_enableWhenInactive)
+				{
+					winrt::WinUI3Package::CustomAcrylicBackdrop acrylic;
+					acrylic.EnableWhenInactive(true);
+					window.SystemBackdrop(acrylic);
+				}
+				else
+					window.SystemBackdrop(winrt::Microsoft::UI::Xaml::Media::DesktopAcrylicBackdrop{});
 				break;
 			case SystemBackdropType::Disabled:
 				window.SystemBackdrop(nullptr);

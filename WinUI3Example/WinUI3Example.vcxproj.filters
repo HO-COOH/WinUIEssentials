@@ -357,6 +357,15 @@
     <Page Include="AnnotatedScrollBarHelperPage.xaml">
       <Filter>Pages</Filter>
     </Page>
+    <Page Include="DelayWindowCloseWorkaroundPage.xaml">
+      <Filter>Pages\DelayWindowCloseWorkaround</Filter>
+    </Page>
+    <Page Include="WindowCloseWithoutWorkaround.xaml">
+      <Filter>Pages\DelayWindowCloseWorkaround</Filter>
+    </Page>
+    <Page Include="WindowCloseWithWorkaround.xaml">
+      <Filter>Pages\DelayWindowCloseWorkaround</Filter>
+    </Page>
   </ItemGroup>
   <ItemGroup>
     <Midl Include="App.idl" />
@@ -761,6 +770,9 @@
     </Filter>
     <Filter Include="Pages\ModernWindowCaptionButtonToolTiipPage">
       <UniqueIdentifier>{3543cef0-6020-4b80-b924-f5eacc4d9077}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Pages\DelayWindowCloseWorkaround">
+      <UniqueIdentifier>{9f1c9517-4ffe-4dd1-9019-eb4c8e3ff4da}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

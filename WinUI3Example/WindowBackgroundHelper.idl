@@ -7,5 +7,6 @@ namespace WinUI3Example
         WindowBackgroundHelper();
 
         Microsoft.UI.Xaml.Window Window;
+        Boolean EnableWhenInactive;
     }
 }

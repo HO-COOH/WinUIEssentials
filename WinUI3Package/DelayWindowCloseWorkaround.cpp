@@ -11,10 +11,10 @@
 
 static bool isWindowAnimationEnabled()
 {
-	BOOL enabled{};
+	ANIMATIONINFO info{ .cbSize = sizeof(info) };
 	return 
-		SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &enabled, 0) &&
-		enabled;
+		SystemParametersInfoW(SPI_GETANIMATION, sizeof(info), &info, 0) &&
+		info.iMinAnimate != 0;
 }
 
 constexpr bool isLayeredWindowTransparent(LONG_PTR windowStyle)
@@ -171,7 +171,7 @@ namespace winrt::WinUI3Package::implementation
 
 	bool DelayWindowCloseWorkaround::onWM_Close()
 	{
-		if (m_closeTimerRevoker || !IsWindowVisible(m_subclass) || !isWindowAnimationEnabled())
+		if (m_closeTimerRevoker || !IsWindowVisible(m_subclass) || IsIconic(m_subclass) || !isWindowAnimationEnabled())
 			return false;
 
 		if (GetWindowsVersion().dwBuildNumber < 22000)
