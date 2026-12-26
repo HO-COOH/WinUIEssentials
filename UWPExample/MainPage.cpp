@@ -17,14 +17,20 @@ namespace winrt::UWPExample::implementation
 		winrt::Microsoft::UI::Xaml::Controls::NavigationView const& sender, 
 		winrt::Microsoft::UI::Xaml::Controls::NavigationViewSelectionChangedEventArgs const& args)
 	{
+		auto const frame = ContentFrame();
 		if (args.IsSettingsSelected())
 		{
-			ContentFrame().Navigate(winrt::xaml_typename<UWPExample::AboutPage>());
+			if (frame.CurrentSourcePageType().Name != winrt::name_of<UWPExample::AboutPage>())
+				frame.Navigate(winrt::xaml_typename<UWPExample::AboutPage>());
 			return;
 		}
 
 		if (auto tag = args.SelectedItemContainer().Tag())
-			ContentFrame().Navigate(winrt::unbox_value<winrt::Windows::UI::Xaml::Interop::TypeName>(tag));
+		{
+			auto const type = winrt::unbox_value<winrt::Windows::UI::Xaml::Interop::TypeName>(tag);
+			if (frame.CurrentSourcePageType().Name != type.Name)
+				frame.Navigate(type);
+		}
 	}
 
 	winrt::hstring MainPage::WindowTitle()
@@ -43,6 +49,8 @@ namespace winrt::UWPExample::implementation
 		auto items = itemsRepeater.ItemsSource().as<winrt::Windows::Foundation::Collections::IVector<winrt::Windows::Foundation::IInspectable>>();
 		auto settingsButton = items.GetAt(1).as<winrt::Microsoft::UI::Xaml::Controls::NavigationViewItem>();
 		settingsButton.Content(winrt::box_value(L"About"));
+		if (ContentFrame().CurrentSourcePageType().Name == winrt::name_of<UWPExample::AboutPage>())
+			NavView().SelectedItem(settingsButton);
 	}
 
 	void MainPage::AutoSuggestBox_QuerySubmitted(

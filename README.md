@@ -1566,6 +1566,16 @@ It only applies the string template when `AnnotatedScrollBarLabel.Content` is a 
 ## DelayWindowCloseWorkaround
 The defualt winui3 window shows a solid black background for a flash of second when clicking `X` when closing the window. 
 This is a helper class to solve the issue, so you get a smooth window close animation. 
+To use it, declare it in the `Resource` part of the first child of the `Window` and give it a `x:Name` and a binding to the `Window`.
+```xml
+<Window ...>
+    <Grid>
+        <Grid.Resource>
+            <essential:DelayWindowCloseWorkaround x:Name="DelayClose" Window="{x:Bind}" />
+        </Grid.Resource>
+    </Grid>
+</Window>
+```
 
 A comparison:
 

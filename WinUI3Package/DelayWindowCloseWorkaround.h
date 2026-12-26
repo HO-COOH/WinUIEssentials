@@ -9,16 +9,23 @@ namespace winrt::WinUI3Package::implementation
     {
         DelayWindowCloseWorkaround() = default;
         DelayWindowCloseWorkaround(winrt::Microsoft::UI::Xaml::Window const& window);
+        ~DelayWindowCloseWorkaround();
 
         winrt::Microsoft::UI::Xaml::Window Window();
         void Window(winrt::Microsoft::UI::Xaml::Window const& window);
     private:
         winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer m_closeTimer{ nullptr };
         winrt::event_token m_closeTimerRevoker{};
+        winrt::event_token m_windowClosedRevoker{};
         winrt::weak_ref<winrt::Microsoft::UI::Xaml::Window> m_windowRef;
 
-        bool onWM_Close(); //return whether to intercept window close
-        void onWM_NCDestroy();
+        void revokeWindowClosed();
+        void onWindowClosed(
+            winrt::Windows::Foundation::IInspectable const& sender,
+            winrt::Microsoft::UI::Xaml::WindowEventArgs const& args
+        );
+        void revokeTimer();
+        void removeModal();
         LRESULT subProc(
             HWND hwnd,
             UINT msg,

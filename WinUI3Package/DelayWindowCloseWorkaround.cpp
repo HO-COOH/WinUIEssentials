@@ -111,24 +111,10 @@ static void bltEntireWindow(HDC windowDC, RECT windowRect)
 	}
 }
 
-static void clipDC(HDC windowDC, RECT windowRect, std::vector<RECT> const& occlusionRect)
-{
-	for (auto rect : occlusionRect)
-	{
-		ExcludeClipRect(
-			windowDC,
-			rect.left - windowRect.left,
-			rect.top - windowRect.top,
-			rect.right - windowRect.left,
-			rect.bottom - windowRect.top
-		);
-	}
-}
-
 static void bltWindowVisible(HWND hwnd, RECT windowRect)
 {
-	auto windowDC = wil::GetWindowDC(hwnd);
-	PrintWindow(hwnd, windowDC.get(), PW_RENDERFULLCONTENT); //non documented flag warning!
+	if(auto windowDC = wil::GetWindowDC(hwnd))
+		PrintWindow(hwnd, windowDC.get(), PW_RENDERFULLCONTENT); //non documented flag warning!
 }
 
 static void paintRedirectionSurface(HWND hwnd)
@@ -150,9 +136,15 @@ namespace winrt::WinUI3Package::implementation
 {
 	DelayWindowCloseWorkaround::DelayWindowCloseWorkaround(winrt::Microsoft::UI::Xaml::Window const& window) :
 		m_closeTimer{ window.DispatcherQueue().CreateTimer() },
+		m_windowClosedRevoker{ window.Closed({ get_weak(), &DelayWindowCloseWorkaround::onWindowClosed }) }, //weak ref because this might get deleted/detached in xaml or in code-behind
 		m_windowRef{ window },
 		m_subclass{ this, GetHwnd(window) }
 	{
+	}
+
+	DelayWindowCloseWorkaround::~DelayWindowCloseWorkaround()
+	{
+		revokeTimer();
 	}
 
 	winrt::Microsoft::UI::Xaml::Window DelayWindowCloseWorkaround::Window()
@@ -162,60 +154,82 @@ namespace winrt::WinUI3Package::implementation
 
 	void DelayWindowCloseWorkaround::Window(winrt::Microsoft::UI::Xaml::Window const& window)
 	{
+		revokeTimer();
 		m_windowRef = window;
-		if (m_closeTimer)
-			m_closeTimer.Stop();
+		if (!window)
+			return;
 		m_closeTimer = window.DispatcherQueue().CreateTimer();
+		m_windowClosedRevoker = window.Closed({ get_weak(), &DelayWindowCloseWorkaround::onWindowClosed });
 		m_subclass = GetHwnd(window);
 	}
 
-	bool DelayWindowCloseWorkaround::onWM_Close()
+	void DelayWindowCloseWorkaround::revokeWindowClosed()
 	{
-		if (m_closeTimerRevoker || !IsWindowVisible(m_subclass) || IsIconic(m_subclass) || !isWindowAnimationEnabled())
-			return false;
+		if (auto const token = std::exchange(m_windowClosedRevoker, {}))
+		{
+			if (auto window = m_windowRef.get())
+				window.Closed(token);
+		}
+	}
+
+	void DelayWindowCloseWorkaround::onWindowClosed(
+		winrt::Windows::Foundation::IInspectable const&,
+		winrt::Microsoft::UI::Xaml::WindowEventArgs const& args)
+	{
+		if (args.Handled())
+			return;
+
+		if (m_closeTimerRevoker)
+		{
+			args.Handled(true);
+			return;
+		}
+
+		if (!m_closeTimer || !IsWindowVisible(m_subclass) || IsIconic(m_subclass) || !isWindowAnimationEnabled())
+			return;
+
+		args.Handled(true);
 
 		if (GetWindowsVersion().dwBuildNumber < 22000)
 			paintRedirectionSurface(m_subclass);
+
+		//Re-enable the owner window immediately if this is a modal window
+		if (GetWindow(m_subclass, GW_OWNER))
+			removeModal();
+
 		ShowWindow(m_subclass, SW_HIDE);
 		m_closeTimer.Interval(std::chrono::milliseconds{ 300 });
-		m_closeTimerRevoker = m_closeTimer.Tick([weakThis = get_weak()](auto&&...) {
-			auto self = weakThis.get();
-			if (!self)
-				return;
-
-			self->m_closeTimer.Stop();
-			self->m_closeTimer.Tick(self->m_closeTimerRevoker);
-			self->m_closeTimer = nullptr;
-			self->m_closeTimerRevoker = {};
-			PostMessageW(self->m_subclass, WM_CLOSE, 0, 0);
+		m_closeTimerRevoker = m_closeTimer.Tick([strongThis = get_strong()](auto&&...) {
+			auto const self = strongThis;
+			self->revokeTimer();
+			if (auto window = self->m_windowRef.get())
+				window.Close();
 		});
 		m_closeTimer.Start();
-		return true;
 	}
 
-	void DelayWindowCloseWorkaround::onWM_NCDestroy()
+	void DelayWindowCloseWorkaround::revokeTimer()
 	{
+		revokeWindowClosed();
 		if (m_closeTimer)
 		{
 			m_closeTimer.Stop();
+			if (auto closeTimerRevoker = std::exchange(m_closeTimerRevoker, {}))
+				m_closeTimer.Tick(closeTimerRevoker);
 			m_closeTimer = nullptr;
 		}
 	}
 
+	void DelayWindowCloseWorkaround::removeModal()
+	{
+		if (auto presenter = GetAppWindow(m_subclass).Presenter().try_as<winrt::Microsoft::UI::Windowing::OverlappedPresenter>())
+			presenter.IsModal(false);
+	}
+
 	LRESULT DelayWindowCloseWorkaround::subProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 	{
-		switch (msg)
-		{
-			case WM_CLOSE:
-				if (onWM_Close())
-					return 0;
-				break;
-			case WM_NCDESTROY:
-				onWM_NCDestroy();
-				break;
-			default:
-				break;
-		}
+		if (msg == WM_NCDESTROY)
+			revokeTimer();
 
 		return DefSubclassProc(hwnd, msg, wparam, lparam);
 	}

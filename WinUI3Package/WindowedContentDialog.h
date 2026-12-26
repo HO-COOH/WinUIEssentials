@@ -25,6 +25,7 @@ namespace winrt::WinUI3Package::implementation
         HWND const m_selfHwnd = GetHwnd(m_window->Window());
         winrt::WinUI3Package::ModernStandardWindowContextMenu m_modernMenu{ m_window->Window()};
 		winrt::WinUI3Package::NonMaximizableWindowWorkaround m_nonResizableWorkaround{ m_window->Window(), false};
+        winrt::WinUI3Package::DelayWindowCloseWorkaround m_delayClose{ m_window->Window() };
         winrt::Microsoft::UI::Xaml::Controls::Grid m_placeholder;
         winrt::Microsoft::UI::Xaml::Controls::ContentDialog m_dialog{ nullptr };
         winrt::Microsoft::UI::Xaml::FrameworkElement::ActualThemeChanged_revoker m_themeChangedRevoker;
