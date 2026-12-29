@@ -26,7 +26,7 @@
 	std::clamp is UB when lo > hi, which a caller setting MinWidth > MaxWidth would do.
 	Written out longhand because windows.h defines min/max as macros here.
 */
-constexpr int safeClamp(int value, int lo, int hi)
+constexpr static int safeClamp(int value, int lo, int hi)
 {
 	if (value > hi)
 		value = hi;
@@ -40,7 +40,7 @@ constexpr int safeClamp(int value, int lo, int hi)
 	0 (MinWidth/MinHeight) and +infinity (MaxWidth/MaxHeight) to mean "not set".
 	Fold all of those onto the empty optional.
 */
-tiny::optional<int, -1> safeSize(double value)
+static tiny::optional<int, -1> safeSize(double value)
 {
 	if (!std::isfinite(value) || value <= 0.0)
 		return {};
@@ -49,6 +49,11 @@ tiny::optional<int, -1> safeSize(double value)
 		return INT_MAX;
 
 	return static_cast<int>(value);
+}
+
+static bool isStale(double property, int currentValue)
+{
+	return !(std::abs(property - currentValue) < 1.0);
 }
 
 namespace winrt::WinUI3Package::implementation
@@ -76,14 +81,6 @@ namespace winrt::WinUI3Package::implementation
 			&WindowEx::onNonClientRegionKindChanged
 		}
 	);
-	winrt::Microsoft::UI::Xaml::DependencyProperty WindowEx::s_rootWindowProperty = winrt::Microsoft::UI::Xaml::DependencyProperty::RegisterAttached(
-		L"RootWindow",
-		winrt::xaml_typename<uint64_t>(),
-		winrt::xaml_typename<class_type>(),
-		nullptr
-	);
-
-	std::unordered_map<HWND, winrt::event_token> WindowEx::s_windowResizeRevokers;
 
 	void WindowEx::EnsureDependencyProperties()
 	{
@@ -265,7 +262,12 @@ namespace winrt::WinUI3Package::implementation
 			would only happen after the window is already on screen. Do it now instead.
 		*/
 		if (m_attachedToWindow)
+		{
 			UpdateLayout();
+
+			if (!std::exchange(m_sizesSeeded, true))
+				syncSizeToProperties(true);
+		}
 
 		m_delayWindowShowHelper.RequestShow();
 	}
@@ -309,11 +311,6 @@ namespace winrt::WinUI3Package::implementation
 		seed(s_isResizableProperty, m_overlappedPresenter.IsResizable(), DefaultIsResizable);
 		seed(s_isAlwaysOnTopProperty, m_overlappedPresenter.IsAlwaysOnTop(), DefaultIsAlwaysOnTop);
 		seed(s_isShownInSwitcherProperty, m_appWindow.IsShownInSwitchers(), DefaultIsShownInSwitcher);
-	}
-
-	static bool isStale(double property, int currentValue)
-	{
-		return !(std::abs(property - currentValue) < 1.0);
 	}
 
 	void WindowEx::syncSizeToProperties(bool seedOnly)
@@ -865,16 +862,6 @@ namespace winrt::WinUI3Package::implementation
 		return 0;
 	}
 
-	bool WindowEx::isLightTheme()
-	{
-		HKEY key{};
-		RegOpenKeyEx(HKEY_CURRENT_USER, LR"(Software\Microsoft\Windows\CurrentVersion\Themes\Personalize)", 0, KEY_READ, &key);
-		DWORD value{};
-		DWORD bytes = sizeof(value);
-		auto hr = RegGetValue(key, nullptr, LR"(AppsUseLightTheme)", RRF_RT_DWORD, nullptr, &value, &bytes);
-		return static_cast<bool>(value);
-	}
-
 	void WindowEx::clampWindowSize()
 	{
 		//Min/Max Width/Height are in DIPs, so compare in DIPs
@@ -1176,7 +1163,7 @@ namespace winrt::WinUI3Package::implementation
 #pragma endregion
 
 	void WindowEx::onAppWindowChanged(
-		winrt::Microsoft::UI::Windowing::AppWindow const& sender,
+		winrt::Microsoft::UI::Windowing::AppWindow const&,
 		winrt::Microsoft::UI::Windowing::AppWindowChangedEventArgs const& args)
 	{
 		if (!args.DidSizeChange())
@@ -1192,7 +1179,7 @@ namespace winrt::WinUI3Package::implementation
 
 	void WindowEx::onContentChanged(
 		winrt::Microsoft::UI::Xaml::DependencyObject const& sender,
-		winrt::Microsoft::UI::Xaml::DependencyProperty const& property)
+		winrt::Microsoft::UI::Xaml::DependencyProperty const&)
 	{
 		attachToWindow();
 		if (!ExtendsContentIntoTitleBar())

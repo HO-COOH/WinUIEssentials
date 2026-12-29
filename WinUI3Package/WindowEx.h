@@ -178,9 +178,7 @@ namespace winrt::WinUI3Package::implementation
         static winrt::Microsoft::UI::Xaml::DependencyProperty s_titleBarHeightProperty;
 
         static winrt::Microsoft::UI::Xaml::DependencyProperty s_nonClientRegionKindProperty;
-        static winrt::Microsoft::UI::Xaml::DependencyProperty s_rootWindowProperty;
         static inline std::unordered_map<HWND, std::list<winrt::weak_ref<winrt::Microsoft::UI::Xaml::FrameworkElement>>> s_allWindows;
-        static std::unordered_map<HWND, winrt::event_token> s_windowResizeRevokers;
         bool m_transparent{};
         /*Set while we are pushing the live window size into Width/Height, so the
           property changed handlers don't resize the window right back*/
@@ -206,8 +204,6 @@ namespace winrt::WinUI3Package::implementation
         void clampWindowSize();
         static void updateNonClientRegions(winrt::Microsoft::UI::Input::NonClientRegionKind kind, HWND hwnd);
         bool clearBackground(HWND hwnd, HDC hdc);
-
-        static bool isLightTheme();
 
         static HWND getHwndFromElement(winrt::Microsoft::UI::Xaml::FrameworkElement const& element);
         static winrt::Microsoft::UI::Windowing::AppWindow getAppWindowFromElement(winrt::Microsoft::UI::Xaml::FrameworkElement const& element);
